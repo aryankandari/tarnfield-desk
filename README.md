@@ -24,6 +24,8 @@ cp .env.example .env      # then add your key, a passcode and any long random SE
 
 Open http://localhost:8000, sign in with your passcode, and choose a person. You can switch person from the top of any page.
 
+**Quick way on the Mac this was built on:** `./run.sh` starts the project's own Postgres (kept in `.postgres`, port 5440) and then the app. For the tests there, set `TEST_DATABASE_URL=postgresql://localhost:5440/tarnfield_test`.
+
 **Tests** use stand-in agents, so they need no key: `createdb tarnfield_test && .venv/bin/python -m pytest`
 
 **Scores** use the real agents and cost money: `.venv/bin/python -m evals.score`
