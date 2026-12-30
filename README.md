@@ -58,11 +58,14 @@ Open http://localhost:8000, sign in with your passcode, and choose a person. You
 Dana Whitfield, Head of Underwriting Operations, December 30, 2026:
 
 - An underwriter can quote up to $10 million and a senior underwriter up to $50 million. Above that it goes to the Chief Underwriting Officer. This replaced our assumed limit of $25 million.
-- Any exception to the appetite guide, which covers industries, building types and states, is referred whatever its size.
+- Any exception to the appetite guide, which covers industries, building types and states, is referred whatever its size. An underwriter can't approve one alone.
+- She doesn't know how often underwriters decline rather than refer, or who can approve an exception.
 - There is no referral rule based on claims history.
 - About four in ten submissions arrive with something missing, most often claims history or building details. Assistants write to the broker for it.
 - Conflicting figures are also common, especially building values that differ between the form and the schedule. They ask the broker which is right.
 - She has no figures for what is still wrong once a file reaches an underwriter.
+- Internal reviewers pick files at random and ask what information Tarnfield had and why it decided as it did. Today that sits in free-text notes in the policy system.
+- She has no details on what regulators ask for, or how long after a decision a review can come.
 
 ## Assumptions
 
@@ -75,7 +78,9 @@ Neither the brief nor the client gave these, so they are invented:
 - An exception goes to a senior underwriter up to $50,000,000, and to the Chief Underwriting Officer above that.
 - A referred file is decided only by the person it was referred to.
 - The date on the covering note is the date received.
-- Assistants copy the checked facts into the policy system by hand.
+- A review can come years after the decision, so the app never deletes a record. The client's compliance team would set how long to keep it.
+- The record holds a fingerprint of each broker file and of the guide, not copies. Tarnfield would need to keep the originals for as long as the record.
+- Assistants copy the checked facts into the policy system by hand. We didn't get to ask whether another product can create drafts there.
 
 ## Results
 
