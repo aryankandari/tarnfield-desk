@@ -10,8 +10,8 @@ a { color: var(--blue); }
 .top { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; align-items: center; padding: 12px 24px; background: var(--paper); border-bottom: 1px solid var(--line); }
 .brand { font-weight: 650; color: var(--ink); text-decoration: none; }
 .switch { display: flex; gap: 8px; align-items: center; color: var(--soft); font-size: 14px; }
-main { max-width: 1140px; margin: 0 auto; padding: 24px; }
-footer { max-width: 1140px; margin: 0 auto; padding: 0 24px 32px; color: var(--soft); font-size: 14px; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px; }
+footer { max-width: 1180px; margin: 0 auto; padding: 0 24px 32px; color: var(--soft); font-size: 14px; }
 h1 { font-size: 26px; line-height: 1.2; margin: 0 0 16px; }
 h2 { font-size: 18px; margin: 0 0 12px; }
 h3 { font-size: 15px; margin: 24px 0 8px; }
@@ -36,7 +36,7 @@ tbody th, tfoot th { font-weight: 500; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .facts th { width: 24%; } .facts td:nth-child(2) { width: 30%; }
 .queue { background: var(--paper); border: 1px solid var(--line); }
-.queue th, .queue td { padding: 12px 14px; }
+.queue th, .queue td { padding: 12px 10px; }
 .queue td { white-space: nowrap; }
 .rules th { white-space: nowrap; }
 .source { display: block; color: var(--soft); font-size: 13px; }
