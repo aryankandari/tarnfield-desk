@@ -69,18 +69,22 @@ Dana Whitfield, Head of Underwriting Operations, December 30, 2026:
 
 ## Assumptions
 
-Neither the brief nor the client gave these, so they are invented:
+Neither the brief nor the client gave these. Each is our choice, and a pilot should start by confirming them.
 
-- Every rule and number in `guide/appetite-guide.md`, apart from the limits and the rule on exceptions above.
-- The limits apply to quoting. An underwriter may decline at any size.
-- Quoting when rule 1, 2, 3, 5 or 6 isn't met counts as an exception. The app suggests declining when rule 1, 2, 3 or 5 isn't met, and the underwriter can refer it instead.
-- More than three claims in five years, or more than $250,000 paid, leads the app to suggest referring. The start date rule works the same way. Neither stops an underwriter from quoting within their limit if they write why.
-- An exception goes to a senior underwriter up to $50,000,000, and to the Chief Underwriting Officer above that.
-- A referred file is decided only by the person it was referred to.
-- The date on the covering note is the date received.
-- A review can come years after the decision, so the app never deletes a record. The client's compliance team would set how long to keep it.
-- The record holds a fingerprint of each broker file and of the guide, not copies. Tarnfield would need to keep the originals for as long as the record.
-- Assistants copy the checked facts into the policy system by hand. We didn't get to ask whether another product can create drafts there.
+| Question | What we assumed | What the app does |
+| --- | --- | --- |
+| What does the appetite guide say? | Every rule and number in `guide/appetite-guide.md`, apart from the limits and the rule on exceptions above | Tests eight rules |
+| Do the limits cover declining? | No, only quoting | An underwriter may decline at any size |
+| What counts as an exception? | Quoting when the business, state, minimum size, sprinkler or year built rule isn't met (rules 1, 2, 3, 5 and 6) | Blocks the underwriter's quote |
+| Is a file outside the guide declined or referred? | Usually declined | Suggests declining when rule 1, 2, 3 or 5 isn't met, and referring for rule 6. The underwriter chooses |
+| Who approves an exception? | A senior underwriter up to $50,000,000, then the Chief Underwriting Officer | Offers only those people |
+| Who decides a referred file? | Only the person it was referred to | Refuses anyone else |
+| When do claims matter? | More than three in five years, or more than $250,000 paid | Suggests referring, but doesn't block a quote |
+| When does the start date matter? | When it is under 5 or over 90 days after the submission was received | Suggests referring, but doesn't block a quote |
+| When was a submission received? | On the covering note's date | Counts from that date |
+| How long after a decision can a review come? | Years | Never deletes a record. Compliance would set how long to keep it |
+| Who keeps the original files? | Tarnfield, for as long as the record | Keeps a fingerprint of each file and of the guide, not copies |
+| Can another product create drafts in the policy system? | No. We didn't get to ask | Gives the assistant a copy button |
 
 ## Results
 

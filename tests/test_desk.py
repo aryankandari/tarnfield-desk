@@ -48,6 +48,7 @@ def test_delmar_from_missing_years_to_a_decision(desk):
     desk.be("grace")
     page = desk.do(s, "decide", choice="quote", reason="Meets every other rule.")
     assert "Meets every other rule." in page and desk.status(s) == "decided"
+    assert "Decides the referral from Paul Renner" in page and "Differs from" not in page
 
     lines = db.record_of(s)
     assert [l["action"] for l in lines] == ["Read the files", "Asked the broker", "Added or corrected facts",
@@ -146,6 +147,7 @@ def test_an_exception_to_the_guide_is_referred_whatever_its_size(desk):
     desk.be("grace")
     desk.do(s, "decide", choice="quote", reason="Allowed once they are fitted.")
     assert desk.status(s) == "decided"
+    assert flow.state_of(s)["decision"]["differs"]  # the suggestion was to decline
 
 
 def test_an_underwriter_may_decline_above_their_limit(desk):

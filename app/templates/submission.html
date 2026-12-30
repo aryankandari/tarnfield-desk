@@ -288,7 +288,7 @@
         <b>{{ line.actor }}</b>{% if line.role != "agent" %}, {{ line.role|lower }}{% endif %}. {{ line.action }}{% if line.data.decision and line.data.decision.refer_to %} to {{ line.data.decision.refer_to }}{% endif %}
         {% if line.data.decision %}
           <div>{{ line.data.decision.reason }}</div>
-          <div class="source">Suggested: {{ line.data.decision.suggested }}. {{ "Differs from the suggestion." if line.data.decision.differs else "Same as the suggestion." }}{% if line.data.replaces %} Replaces the decision to {{ line.data.replaces.choice }} by {{ line.data.replaces.actor }}.{% endif %}</div>
+          <div class="source">Suggested: {{ line.data.decision.suggested }}. {{ "Differs from the suggestion." if line.data.decision.differs else "Same as the suggestion." if line.data.decision.choice == line.data.decision.suggested }}{% if line.data.replaces and line.data.replaces.refer_to == line.data.decision.actor %} Decides the referral from {{ line.data.replaces.actor }}.{% elif line.data.replaces %} Replaces the decision to {{ line.data.replaces.choice }} by {{ line.data.replaces.actor }}.{% endif %}</div>
         {% endif %}
         {% if line.data.reason %}<div>{{ line.data.reason }}</div>{% endif %}
         {% for c in line.data.changes or [] %}<div>{{ labels[c.fact] }}{% if c.item %} #{{ c.item }}{% endif %} set to {{ show(c.fact, c.value) }}, from {{ c.file }}{% if c.quote %} <q>{{ c.quote }}</q>{% endif %}</div>{% endfor %}

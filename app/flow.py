@@ -136,7 +136,9 @@ def apply_decision(state: State):
         return {"referred_to": None, "decision": None}
     made = {k: answer[k] for k in ("choice", "reason", "refer_to", "actor", "role")}
     made["suggested"] = state["review"]["suggestion"]
-    made["differs"] = made["choice"] != made["suggested"]
+    # Deciding a file that was referred as suggested isn't a disagreement with the suggestion.
+    followed = bool(state["referred_to"]) and made["suggested"] == "refer"
+    made["differs"] = made["choice"] != made["suggested"] and not followed
     write(state, *who, f"Decided: {made['choice']}", decision=made, replaces=state["decision"], review=state["review"])
     referred = made["choice"] == "refer"
     db.set_status(state["submission_id"], "referred" if referred else "decided")
