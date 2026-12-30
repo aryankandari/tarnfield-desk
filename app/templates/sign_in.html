@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block main %}
+<div class="narrow">
+  <h1>Sign in</h1>
+  <p>Choose who to be. You can switch at any time to see another person's part.</p>
+  {% if problem %}<p class="problem" role="alert">{{ problem }}</p>{% endif %}
+  <form method="post" action="/sign-in" class="stack">
+    {% if not unlocked %}
+    <label for="passcode">Passcode</label>
+    <input id="passcode" name="passcode" type="password" required autocomplete="off">
+    {% endif %}
+    <fieldset class="people">
+      <legend>Person</legend>
+      {% for id, p in people.items() %}
+      <label><input type="radio" name="person" value="{{ id }}" {{ "checked" if loop.first }}> <span><b>{{ p.name }}</b> {{ p.title }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <button class="main">Sign in</button>
+  </form>
+</div>
+{% endblock %}

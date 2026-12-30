@@ -1,0 +1,20 @@
+# For later. Creating this on Render starts charges for the web service ($7 a month on Dec 30, 2026).
+# The free database lasts 30 days, which covers the 14 days the link must work.
+services:
+  - type: web
+    name: tarnfield-desk
+    runtime: docker
+    plan: 0.5c-512mb
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: {name: tarnfield-db, property: connectionString}
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DEMO_PASSCODE
+        sync: false
+databases:
+  - name: tarnfield-db
+    plan: free

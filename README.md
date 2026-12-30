@@ -1,0 +1,79 @@
+# Tarnfield submissions
+
+A desk where agents turn a broker's email into a checked file, an underwriter decides, and a record explains why. Built for Lyzr's Product Builder challenge. Tarnfield, its brokers and all six submissions are made up.
+
+## What it does
+
+1. **The reader agent** opens the application, covering note, claims history and locations sheet, and lists 12 kinds of fact. Each comes with its file, page or cell, and exact words.
+2. **Plain code** checks that every quote is really in the file and supports the value. It then finds missing items and files that disagree, and tests the guide's rules.
+3. **An underwriting assistant** settles what's open, with a drafted email to the broker, and confirms the facts.
+4. **The review agent** tests the same eight rules on its own and suggests quote, decline or refer, with reasons.
+5. **An underwriter** decides and writes the reason. Above $25,000,000 the server accepts only a referral, and the named senior underwriter then decides.
+6. **The record** gains a line at every step.
+
+## Run it on your machine
+
+You need Python 3.12 or later, Postgres and a Claude API key.
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+createdb tarnfield
+cp .env.example .env      # then add your key, a passcode and any long random SESSION_SECRET
+.venv/bin/uvicorn app.main:app --port 8000
+```
+
+Open http://localhost:8000, sign in with your passcode, and choose a person. You can switch person from the top of any page.
+
+**Tests** use stand-in agents, so they need no key: `createdb tarnfield_test && .venv/bin/python -m pytest`
+
+**Scores** use the real agents and cost money: `.venv/bin/python -m evals.score`
+
+## Where things are
+
+| File | What it holds |
+| --- | --- |
+| `app/files.py` | Opens a sample's files as labelled pages and cells |
+| `app/prompts/`, `app/agents.py` | The two agents, one model call each |
+| `app/checks.py` | Quote checks, gaps, the eight rules, the suggestion order |
+| `app/flow.py` | The path from files to decision, with two stops for a person (LangGraph) |
+| `app/authority.py` | Who may do what |
+| `app/schema.sql`, `app/db.py` | Submissions and the record (Postgres) |
+| `app/main.py`, `app/templates/` | Pages and buttons |
+| `evals/` | The answer key and the scorer |
+
+## Choices worth explaining
+
+- **A fact can't arrive without a source.** Every field in the reader's answer is required, so an unknown fact is simply absent. Code sets aside any fact whose quote isn't in the file, doesn't contain the value, or comes from another location's row.
+- **Files that disagree give no value.** Both figures are shown and neither is used until a person settles it.
+- **The rules are tested twice.** Code works them out, and the review agent does so without seeing code's answer. Code's result stands. If the agent's suggestion doesn't follow from the results, the page says so and suggests referring. The one exception is a business type worded in a way code doesn't recognise, which the agent judges.
+- **Text planted in a file has little to act on.** The reader has no tools and returns only facts and flagged words. The review agent never sees the broker's files, only the confirmed facts.
+- **The agents can't decide or send.** Decisions are accepted only from a signed-in person with the right role, on the server.
+- **The broker email is written by code, not a model,** so no open item is left out. The app never sends it.
+- **The record can only grow.** The app's database user gives up the right to change or delete lines, and a trigger refuses it too. Someone who owns the database could remove both, so a real deployment should give the app a separate user.
+
+## Assumptions
+
+The brief doesn't give these, so they are invented:
+
+- Every rule and number in `guide/appetite-guide.md`, including the $25,000,000 limit.
+- An underwriter may go against the guide within their limit if they write why. The record marks it as differing from the suggestion.
+- A referred file is decided only by the senior underwriter it was referred to.
+- The date on the covering note is the date received.
+- Assistants copy the checked facts into the policy system by hand.
+
+## Results
+
+Not run yet. `evals/score.py` writes them to `evals/results.md`.
+
+## Left out on purpose
+
+- Pricing and quote terms. The client asked for a prepared decision, not a price.
+- A live inbox, a link to the policy system, and uploads by visitors.
+- Reading a broker's reply as a new file. The assistant types the answer and where it came from.
+- Real sign-in. People are chosen from a list behind one passcode, which suits a demonstration only.
+- Handwriting, scanned pages, outside data, a chatbot and dashboards.
+- Any automatic decline.
+
+## Data
+
+Broker files are sent to the Claude API. Claude Opus 5.6 needs 30-day data retention, which a real insurer would want to know before using it.

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Submissions{% endblock %} · Tarnfield</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Tarnfield submissions</a>
+  {% if person %}
+  <form class="switch" method="post" action="/switch">
+    <input type="hidden" name="next" value="{{ request.url.path }}">
+    <label for="who">Signed in as</label>
+    <select id="who" name="person" onchange="this.form.submit()">
+      {% for id, p in people.items() %}
+      <option value="{{ id }}" {{ "selected" if p.name == person.name }}>{{ p.name }}, {{ p.title|lower }}</option>
+      {% endfor %}
+    </select>
+    <noscript><button>Switch</button></noscript>
+  </form>
+  {% endif %}
+</header>
+<main>{% block main %}{% endblock %}</main>
+<footer>Made-up submissions for a demonstration. Tarnfield is a fictional insurer.</footer>
+{% block script %}{% endblock %}
+</body>
+</html>

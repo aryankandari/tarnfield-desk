@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Submissions</h1>
+<div class="scroll">
+<table class="queue">
+  <thead><tr><th>Insured</th><th>State</th><th>What it needs</th><th>Broker</th><th class="num">Total insured value</th><th>Received</th><th>Start date</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><a href="/submissions/{{ r.id }}"><b>{{ r.name }}</b></a></td>
+    <td><span class="state {{ r.status|replace(' ', '-') }}">{{ "not read yet" if r.status == "new" else "agent working" if r.status == "working" else "stopped" if r.status == "failed" else r.status }}</span></td>
+    <td>
+      {% if r.status == "new" %}Files to be read
+      {% elif r.status == "working" %}Nothing yet
+      {% elif r.status == "failed" %}Another try
+      {% elif r.status == "waiting on broker" %}Broker's answer on {{ r.gaps|length }} item{{ "s" if r.gaps|length != 1 }}
+      {% elif r.status == "needs checking" %}{% if r.gaps %}{{ r.gaps|length }} open item{{ "s" if r.gaps|length != 1 }}{% else %}Facts to confirm{% endif %}
+      {% elif r.status == "ready to decide" %}An underwriter's decision
+      {% elif r.status == "referred" %}{{ r.referred_to }}'s decision
+      {% else %}Nothing. Decided: {{ r.decision.choice }}{% endif %}
+      {% if r.flagged %}<span class="flag">Flagged text</span>{% endif %}
+    </td>
+    {% if r.facts %}
+    <td>{{ show("broker", r.facts.get("broker")) }}</td>
+    <td class="num">{{ show("stated_total", r.facts.total()) if r.facts.total() is not none else "Not settled" }}</td>
+    <td>{{ r.facts.get("received_date")|short_date }}</td>
+    <td>{{ r.facts.get("start_date")|short_date }}</td>
+    {% else %}<td></td><td></td><td></td><td></td>{% endif %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

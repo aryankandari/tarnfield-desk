@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% set name = (facts and facts.get("insured_name")) or row.case_id[3:]|replace("-", " ")|title %}
+{% block title %}{{ name }}{% endblock %}
+
+{% macro source(fact) %}
+  <span class="source">
+    {% if fact.by != "Reader agent" %}{{ fact.by }}, from {% endif %}
+    {% if fact.file in known_files %}<a href="/submissions/{{ row.id }}/files/{{ fact.file }}" target="_blank">{{ fact.file }}</a>{% else %}{{ fact.file }}{% endif %}{% if fact.where %}, {{ fact.where|replace("!", " ") }}{% endif %}
+  </span>
+{% endmacro %}
+
+{% macro value(key) %}
+  {% set found = facts.current(key) %}{% set kind = key.split("#")[0] %}
+  {% if not found %}<span class="blank">Not found</span>
+  {% elif facts.disagree(key) %}
+    {% for f in found %}<div><b>{{ show(kind, f.value) }}</b> {{ source(f) }}</div>{% endfor %}
+  {% else %}<b>{{ show(kind, found[0].value) }}</b>{% endif %}
+{% endmacro %}
+
+{% block main %}
+<p class="crumb"><a href="/">Submissions</a></p>
+<div class="heading">
+  <h1>{{ name }}</h1>
+  <span class="state {{ row.status|replace(' ', '-') }}">{{ "not read yet" if row.status == "new" else "agent working" if row.status == "working" else "stopped" if row.status == "failed" else row.status }}</span>
+</div>
+{% if problem %}<p class="problem" role="alert">{{ problem }}</p>{% endif %}
+
+{% if row.status == "new" %}
+<section>
+  <p>The broker's files have arrived. The reader agent will list the facts in them, each with its source.</p>
+  <form method="post" action="/submissions/{{ row.id }}/read"><button class="main">Read the files</button></form>
+</section>
+{% elif row.status == "working" %}
+<section role="status"><p>{{ "The review agent is testing the guide's rules." if facts else "The reader agent is going through the files." }} This page updates when it's done.</p></section>
+{% elif row.status == "failed" %}
+<section>
+  <p class="problem">{{ row.error }}</p>
+  <form method="post" action="/submissions/{{ row.id }}/read"><button class="main">Try again</button></form>
+</section>
+{% endif %}
+
+{% if facts %}
+
+{% for f in state.flagged %}
+<section class="warn">
+  <h2>A file tried to instruct the reader</h2>
+  <blockquote>{{ f.quote }}</blockquote>
+  <p>From <a href="/submissions/{{ row.id }}/files/{{ f.file }}" target="_blank">{{ f.file }}</a>, {{ f.where }}. It wasn't followed, and the guide is applied as usual.</p>
+</section>
+{% endfor %}
+
+{% if state.gaps and row.status != "working" %}
+<section class="warn">
+  <h2>{{ state.gaps|length }} item{{ "s" if state.gaps|length != 1 }} to settle first</h2>
+  <ul class="gaps">
+    {% for g in state.gaps %}
+    <li><b>{{ g.label }}</b>
+      {% if g.kind == "missing" %}isn't in the files.{% else %}differs:{% for v in g["values"] %} {{ v.value }} ({{ v.source }}){{ "," if not loop.last else "." }}{% endfor %} Neither is used.{% endif %}
+      {% if g.note %}<span class="source">{{ g.note }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  {% if person.role == "assistant" %}
+  {% if not state.asked_broker %}
+  <form method="post" action="/submissions/{{ row.id }}/ask" class="stack">
+    <label for="email">Email to the broker</label>
+    <textarea id="email" name="email" rows="{{ 10 + state.gaps|length }}">{{ email }}</textarea>
+    <p class="hint">The app doesn't send email. Copy this into your own, send it, then mark it as sent.</p>
+    <div class="row"><button type="button" data-copy="email">Copy email</button><button class="main">Mark as sent</button></div>
+  </form>
+  {% endif %}
+  <form method="post" action="/submissions/{{ row.id }}/facts" class="stack">
+    <h3>{{ "Type in the broker's answer" if state.asked_broker else "Or fill in what you already know" }}</h3>
+    {% for name in replies %}<p>A reply has arrived: <a href="/submissions/{{ row.id }}/files/{{ name }}" target="_blank">{{ name }}</a></p>{% endfor %}
+    <div class="grid">
+      {% for g in state.gaps if g.key != "no_claims" %}
+      <label>{{ g.label }}<input name="value:{{ g.key }}" autocomplete="off"></label>
+      {% endfor %}
+    </div>
+    <div class="grid">
+      <label>Where it came from<input name="source" required value="{{ replies[0] if replies else '' }}" placeholder="File name, or phone call with…"></label>
+      <label>Their exact words<input name="quote" autocomplete="off"></label>
+    </div>
+    <div class="row"><button {{ "class=main" if state.asked_broker }}>Save answer</button></div>
+  </form>
+  {% else %}
+  <p class="hint">The underwriting assistant is settling these. No suggestion is made until they are.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section>
+  <h2>Facts</h2>
+  <div class="scroll">
+  <table class="facts">
+    <tbody>
+    {% for key in whole %}
+    <tr>
+      <th scope="row">{{ labels[key] }}</th>
+      <td>{{ value(key) }}</td>
+      <td>{% for f in facts.current(key) if not facts.disagree(key) %}<div>{{ source(f) }}{% if f.quote %}<q>{{ f.quote }}</q>{% endif %}</div>{% endfor %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Locations</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>City and state</th><th class="num">Insured value</th><th>Year built</th><th>Sprinklers</th><th>Source</th></tr></thead>
+    <tbody>
+    {% for n in facts.locations %}
+    <tr>
+      <td>{{ value("place#%d"|format(n)) }}</td><td class="num">{{ value("insured_value#%d"|format(n)) }}</td>
+      <td>{{ value("year_built#%d"|format(n)) }}</td><td>{{ value("sprinklers#%d"|format(n)) }}</td>
+      <td>
+        {% for name, cells, quotes in facts.sources_of_location(n) %}
+        <div class="source">{% if name in known_files %}<a href="/submissions/{{ row.id }}/files/{{ name }}" target="_blank">{{ name }}</a>{% else %}{{ name }}{% endif %}{% if cells %}, {{ cells|join(", ") }}{% endif %}</div>
+        {% for q in quotes %}<q>{{ q }}</q>{% endfor %}
+        {% endfor %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><th scope="row">Added up</th><td class="num"><b>{{ show("stated_total", facts.locations_sum()) }}</b></td><td colspan="3"></td></tr></tfoot>
+  </table>
+  </div>
+
+  <h3>Claims in the last five years</h3>
+  {% if facts.claims %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Date</th><th>Cause</th><th class="num">Amount paid</th><th>Source</th></tr></thead>
+    <tbody>
+    {% for n in facts.claims %}
+    <tr><td>{{ value("claim_date#%d"|format(n)) }}</td><td>{{ value("claim_cause#%d"|format(n)) }}</td><td class="num">{{ value("claim_paid#%d"|format(n)) }}</td>
+      <td>{% for f in facts.current("claim_paid#%d"|format(n)) %}{{ source(f) }}<q>{{ f.quote }}</q>{% endfor %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% elif facts.current("no_claims") %}
+  <p>None. {% for f in facts.current("no_claims") %}{{ source(f) }}<q>{{ f.quote }}</q>{% endfor %}</p>
+  {% else %}<p class="blank">Not found</p>{% endif %}
+
+  <div class="row">
+    <button type="button" data-copy="policy">Copy facts for the policy system</button>
+    <textarea id="policy" hidden>{{ copy_text }}</textarea>
+  </div>
+
+  {% if person.role == "assistant" and row.status in ("needs checking", "waiting on broker") %}
+  <details>
+    <summary>Correct a fact</summary>
+    <form method="post" action="/submissions/{{ row.id }}/facts" class="stack">
+      <div class="grid">
+        <label>Fact
+          <select name="key">
+            {% for key in whole %}<option value="{{ key }}">{{ labels[key] }}</option>{% endfor %}
+            {% for n in facts.locations %}{% for k in ["place", "insured_value", "year_built", "sprinklers"] %}<option value="{{ k }}#{{ n }}">{{ facts.name_of(k ~ "#" ~ n) }}</option>{% endfor %}{% endfor %}
+            {% for n in facts.claims %}{% for k in ["claim_date", "claim_cause", "claim_paid"] %}<option value="{{ k }}#{{ n }}">{{ facts.name_of(k ~ "#" ~ n) }}</option>{% endfor %}{% endfor %}
+          </select></label>
+        <label>Right value<input name="new_value" required autocomplete="off"></label>
+        <label>Where it came from<input name="source" required></label>
+        <label>The exact words<input name="quote" autocomplete="off"></label>
+      </div>
+      <div class="row"><button>Save correction</button></div>
+    </form>
+  </details>
+  {% endif %}
+</section>
+
+{% if not state.gaps and row.status in ("needs checking", "waiting on broker") %}
+<section class="act">
+  <h2>Confirm the facts</h2>
+  {% if person.role == "assistant" %}
+  <p>Every fact is present and the files agree. Compare them with the sources, correct anything that's wrong, then confirm. The review agent tests the guide next.</p>
+  <form method="post" action="/submissions/{{ row.id }}/confirm"><button class="main">Confirm facts</button></form>
+  {% else %}<p>The underwriting assistant confirms these before the review agent tests the guide.</p>{% endif %}
+</section>
+{% endif %}
+
+<section>
+  <h2>Appetite guide</h2>
+  {% set rules = state.review.rules if state.review else state.rules %}
+  <div class="scroll">
+  <table class="rules">
+    <thead><tr><th>Rule</th><th>Result</th><th>Why</th><th>If not met</th></tr></thead>
+    <tbody>
+    {% for r in rules %}
+    <tr>
+      <th scope="row">{{ r.rule }}. {{ r.title }}</th>
+      <td><span class="result {{ r.result|replace(' ', '-') }}">{{ r.result }}</span></td>
+      <td>{{ r.detail }}{% if r.reason %}<span class="source">Review agent: {{ r.reason }}</span>{% endif %}</td>
+      <td>{{ r.if_not_met }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+{% if state.review and row.status != "working" %}
+<section>
+  <h2>Suggestion: {{ state.review.suggestion }}</h2>
+  {% if state.review.differences %}
+  <div class="warn inner"><p><b>The review agent and the checks don't agree.</b> The check's result is used for each rule{% if state.review.agent_suggestion != state.review.suggestion %}, and the suggestion is to refer{% endif %}.</p>
+    <ul>{% for d in state.review.differences %}<li>{{ d }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  <ul>{% for reason in state.review.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+  {% if state.review.look_at %}
+  <h3>Not covered by the rules, but worth a look</h3>
+  <ul>{% for item in state.review.look_at %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% endif %}
+  <p class="hint">Written by the review agent. The decision is the underwriter's.</p>
+</section>
+
+{% set may_decide = (person.name == state.referred_to) if state.referred_to else person.role == "underwriter" %}
+<section class="act">
+  <h2>Decision</h2>
+  {% if state.decision %}
+  <p class="made"><b>{{ state.decision.actor }}</b> chose <b>{{ state.decision.choice }}</b>{% if state.decision.refer_to %} to <b>{{ state.decision.refer_to }}</b>{% endif %}{% if state.decision.differs %}, which differs from the suggestion to {{ state.decision.suggested }}{% endif %}.<br>{{ state.decision.reason }}</p>
+  {% endif %}
+  {% if may_decide %}
+  {% set only_refer = over_limit and not state.referred_to %}
+  {% if only_refer %}<p>The total of {{ show("stated_total", facts.total()) }} is above your {{ show("stated_total", limit) }} limit, so you can only refer it.</p>{% endif %}
+  <form method="post" action="/submissions/{{ row.id }}/decide" class="stack">
+    <fieldset class="choices">
+      <legend>{{ "Change the decision" if row.status == "decided" else "Your decision" }}</legend>
+      <label><input type="radio" name="choice" value="quote" required {{ "disabled" if only_refer }}> Quote</label>
+      <label><input type="radio" name="choice" value="decline" {{ "disabled" if only_refer }}> Decline</label>
+      {% if not state.referred_to %}<label><input type="radio" name="choice" value="refer"> Refer</label>{% endif %}
+      {% if row.status != "decided" %}<label><input type="radio" name="choice" value="return"> Send back to the assistant</label>{% endif %}
+    </fieldset>
+    {% if not state.referred_to %}
+    <label>If referring, to whom
+      <select name="refer_to"><option value="">Choose a senior underwriter</option>{% for s in seniors %}<option>{{ s }}</option>{% endfor %}</select></label>
+    {% endif %}
+    <label for="reason">Reason</label>
+    <textarea id="reason" name="reason" rows="3" required></textarea>
+    <div class="row"><button class="main">Record decision</button></div>
+  </form>
+  {% elif state.referred_to %}<p class="hint">Only {{ state.referred_to }} can decide this now.</p>
+  {% else %}<p class="hint">Only an underwriter can decide this.</p>{% endif %}
+</section>
+{% endif %}
+{% endif %}
+
+{% if record %}
+<section>
+  <h2>Record</h2>
+  <p class="hint">Lines are added and never changed. Each holds the files, facts and guide as they stood then.</p>
+  <ol class="record">
+    {% for line in record %}
+    <li>
+      <div class="when">{{ line.at|nice_time }}</div>
+      <div>
+        <b>{{ line.actor }}</b>{% if line.role != "agent" %}, {{ line.role|lower }}{% endif %}. {{ line.action }}{% if line.data.decision and line.data.decision.refer_to %} to {{ line.data.decision.refer_to }}{% endif %}
+        {% if line.data.decision %}
+          <div>{{ line.data.decision.reason }}</div>
+          <div class="source">Suggested: {{ line.data.decision.suggested }}. {{ "Differs from the suggestion." if line.data.decision.differs else "Same as the suggestion." }}{% if line.data.replaces %} Replaces the decision to {{ line.data.replaces.choice }} by {{ line.data.replaces.actor }}.{% endif %}</div>
+        {% endif %}
+        {% if line.data.reason %}<div>{{ line.data.reason }}</div>{% endif %}
+        {% for c in line.data.changes or [] %}<div>{{ labels[c.fact] }}{% if c.item %} #{{ c.item }}{% endif %} set to {{ show(c.fact, c.value) }}, from {{ c.file }}{% if c.quote %} <q>{{ c.quote }}</q>{% endif %}</div>{% endfor %}
+        <details><summary>What this rested on</summary>
+          {% if line.data.call %}<p>Model {{ line.data.call.model }}, prompt {{ line.data.call.prompt_version }}</p>{% endif %}
+          <p>Appetite guide {{ line.data.guide.version }}, fingerprint {{ line.data.guide.sha256[:12] }}</p>
+          <ul>{% for f in line.data.files %}<li>{{ f.name }}, fingerprint {{ f.sha256[:12] }}</li>{% endfor %}</ul>
+          {% if line.data.rejected %}<p>Set aside, because a check failed:</p><ul>{% for r in line.data.rejected %}<li>{{ labels[r.fact] }}: {{ r.value }}. {{ r.why }}</li>{% endfor %}</ul>{% endif %}
+          <p>Rules: {% for r in (line.data.review.rules if line.data.review else line.data.rules) %}{{ r.rule }} {{ r.result }}{{ ", " if not loop.last }}{% endfor %}</p>
+          <p>{{ line.data.facts|length }} facts with sources are in the downloaded record.</p>
+        </details>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  <div class="row"><a class="button" href="/submissions/{{ row.id }}/record.json">Download record</a></div>
+</section>
+{% endif %}
+
+{% if row.status not in ("new", "working", "failed") %}
+<section class="quiet">
+  <form method="post" action="/submissions/{{ row.id }}/again"><button>Start a fresh run of these files</button> <span class="hint">The current run and its record stay.</span></form>
+</section>
+{% endif %}
+{% if runs|length > 1 %}
+<p class="hint">Runs of these files: {% for r in runs %}{% if r.id == row.id %}<b>{{ r.created_at|nice_time }}</b>{% else %}<a href="/submissions/{{ r.id }}">{{ r.created_at|nice_time }}</a>{% endif %}{{ ", " if not loop.last }}{% endfor %}</p>
+{% endif %}
+{% endblock %}
+
+{% block script %}
+<script>
+  document.querySelectorAll("[data-copy]").forEach(function (button) {
+    button.addEventListener("click", async function () {
+      const label = button.textContent;
+      try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).value); button.textContent = "Copied"; }
+      catch (e) { button.textContent = "Couldn't copy"; }
+      setTimeout(function () { button.textContent = label; }, 1500);
+    });
+  });
+  {% if row.status == "working" %}
+  setInterval(async function () {
+    const answer = await fetch("/submissions/{{ row.id }}/status");
+    if (answer.ok && (await answer.json()).status !== "working") location.reload();
+  }, 2000);
+  {% endif %}
+</script>
+{% endblock %}
