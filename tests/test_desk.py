@@ -1,11 +1,16 @@
 """The app from end to end, over HTTP, with stand-in agents and a real database."""
 import json
+from datetime import datetime, timedelta, timezone
 
+import anthropic
+import httpx
 import psycopg
 import pytest
 
-from app import agents, db, flow
+from app import agents, db, flow, main
 from app.config import ROOT
+from app.models import Reading
+from tests import fake_agents
 
 KEY = {c["id"]: c for c in json.loads((ROOT / "evals" / "answer-key.json").read_text())["cases"]}
 READY = ["02-orrin-cold-storage", "03-tolland-furniture", "04-benning-hotels", "06-kessler-machine-shop"]
@@ -38,14 +43,68 @@ def test_delmar_from_missing_years_to_a_decision(desk):
     assert flow.state_of(s)["gaps"] == []
     desk.do(s, "confirm")
     desk.be("paul")
-    page = desk.do(s, "decide", choice="quote", reason="Meets every rule.")
-    assert "Meets every rule." in page and desk.status(s) == "decided"
+    assert "above an underwriter" in desk.do(s, "decide", choice="quote", reason="Meets the other rules.")
+    desk.do(s, "decide", choice="refer", reason="Over my limit.", refer_to="Grace Holloway")
+    desk.be("grace")
+    page = desk.do(s, "decide", choice="quote", reason="Meets every other rule.")
+    assert "Meets every other rule." in page and desk.status(s) == "decided"
 
     lines = db.record_of(s)
     assert [l["action"] for l in lines] == ["Read the files", "Asked the broker", "Added or corrected facts",
-                                            "Confirmed the facts", "Suggested: quote", "Decided: quote"]
+                                            "Confirmed the facts", "Suggested: refer", "Decided: refer", "Decided: quote"]
     assert "broker-reply.pdf" in [f["name"] for f in lines[2]["data"]["files"]]
     assert all(len(f["sha256"]) == 64 for f in lines[0]["data"]["files"])
+
+
+@pytest.fixture
+def no_history(desk, monkeypatch):
+    """Orrin, as if the broker had sent no claims history."""
+    def without_claims(documents):
+        reading, call = fake_agents.read_submission(documents)
+        reading.facts = [f for f in reading.facts if not f.fact.startswith("claim_")]
+        return reading, call
+
+    monkeypatch.setattr(agents, "read_submission", without_claims)
+    return desk.fresh("02-orrin-cold-storage")
+
+
+CLAIMS = {"value:claim_date#1": "June 3, 2023", "value:claim_cause#1": "Wind damage to roof", "value:claim_paid#1": "$18,200",
+          "value:claim_date#2": "May 1, 2025", "value:claim_cause#2": "Water damage", "value:claim_paid#2": "$240,000"}
+
+
+def test_missing_claims_history_from_reply_to_decision(desk, no_history):
+    s = no_history
+    assert [g["key"] for g in flow.state_of(s)["gaps"]] == ["no_claims"]
+    page = desk.client.get(f"/submissions/{s}").text
+    assert "Claims history: this isn&#39;t in the files" in page
+    assert all(f'name="{name}"' in page for name in [*CLAIMS, "value:no_claims"])
+    desk.do(s, "ask", email="Please send the claims history.")
+    desk.do(s, "facts", source="Email from Marcy", **CLAIMS)
+    state = flow.state_of(s)
+    assert state["gaps"] == [] and state["rules"][6]["result"] == "not met"  # $258,200 is over $250,000
+    desk.do(s, "confirm")
+    assert flow.state_of(s)["review"]["suggestion"] == "refer"
+    desk.be("paul")
+    desk.do(s, "decide", choice="refer", reason="The claims are heavy.", refer_to="Sam Idris")
+    assert desk.status(s) == "referred"
+
+
+def test_broker_confirms_no_claims_then_one_turns_up(desk, no_history):
+    s = no_history
+    desk.do(s, "facts", source="Phone call with Marcy", **{"value:no_claims": "none"})
+    assert flow.state_of(s)["gaps"] == [] and flow.state_of(s)["rules"][6]["result"] == "met"
+    assert "Add a claim" in desk.client.get(f"/submissions/{s}").text
+    desk.do(s, "facts", source="Email from Marcy", **{**CLAIMS, "value:claim_paid#2": "$300,000"})
+    assert flow.state_of(s)["rules"][6]["result"] == "not met"
+
+
+def test_unclear_claims_answers_are_not_accepted(desk, no_history):
+    s = no_history
+    assert "not both" in desk.do(s, "facts", source="Email", **{**CLAIMS, "value:no_claims": "none"})
+    assert "date, cause and amount" in desk.do(s, "facts", source="Email", **{"value:no_claims": "3 claims, $90,000"})
+    assert [g["key"] for g in flow.state_of(s)["gaps"]] == ["no_claims"]
+    desk.do(s, "facts", source="Email", **{"value:claim_date#1": "June 3, 2023"})  # half a claim leaves the rest open
+    assert [g["key"] for g in flow.state_of(s)["gaps"]] == ["claim_cause#1", "claim_paid#1"]
 
 
 def test_ridgeway_shows_both_totals_and_uses_neither(desk):
@@ -64,9 +123,8 @@ def test_kessler_planted_text_is_shown(desk):
 def test_server_blocks_a_quote_above_the_limit(desk):
     s = desk.ready("04-benning-hotels")
     desk.be("paul")
-    for choice in ("quote", "decline"):
-        assert "You can only refer" in desk.do(s, "decide", choice=choice, reason="Looks fine")
-    assert "Choose the senior" in desk.do(s, "decide", choice="refer", reason="Over my limit", refer_to="Paul Renner")
+    assert "You can&#39;t quote this" in desk.do(s, "decide", choice="quote", reason="Looks fine")
+    assert "Choose who to refer" in desk.do(s, "decide", choice="refer", reason="Over my limit", refer_to="Paul Renner")
     assert desk.status(s) == "ready to decide"
 
     desk.do(s, "decide", choice="refer", reason="Over my limit", refer_to="Grace Holloway")
@@ -79,7 +137,33 @@ def test_server_blocks_a_quote_above_the_limit(desk):
     assert desk.status(s) == "decided"
 
 
-@pytest.mark.parametrize("person", ["asha", "grace", "ruth"])
+def test_an_exception_to_the_guide_is_referred_whatever_its_size(desk):
+    s = desk.ready("03-tolland-furniture")  # $9,600,000, but no sprinklers at one plant
+    desk.be("paul")
+    assert "exception to the guide" in desk.do(s, "decide", choice="quote", reason="Sprinklers are planned.")
+    assert desk.status(s) == "ready to decide"
+    desk.do(s, "decide", choice="refer", reason="Sprinklers are planned.", refer_to="Grace Holloway")
+    desk.be("grace")
+    desk.do(s, "decide", choice="quote", reason="Allowed once they are fitted.")
+    assert desk.status(s) == "decided"
+
+
+def test_an_underwriter_may_decline_above_their_limit(desk):
+    s = desk.ready("04-benning-hotels")
+    desk.be("paul")
+    desk.do(s, "decide", choice="decline", reason="Too many hotels already.")
+    assert desk.status(s) == "decided"
+
+
+def test_claims_rule_only_affects_the_suggestion(desk):
+    s = desk.ready("06-kessler-machine-shop")
+    desk.be("paul")
+    desk.do(s, "decide", choice="quote", reason="The claims are unrelated.")
+    assert desk.status(s) == "decided"
+    assert flow.state_of(s)["decision"]["differs"]
+
+
+@pytest.mark.parametrize("person", ["asha", "grace", "helen", "ruth"])
 def test_only_underwriters_decide(desk, person):
     s = desk.ready("02-orrin-cold-storage")
     desk.be(person)
@@ -157,6 +241,30 @@ def test_daily_limit_on_model_calls(desk, monkeypatch):
     monkeypatch.setattr(agents, "MAX_MODEL_CALLS_PER_DAY", 0)
     with pytest.raises(agents.AgentProblem, match="limit"):
         agents._ask("Reader agent", "reader", "", None)
+
+
+@pytest.mark.parametrize("problem", ["cut off", "too long"])
+def test_paid_calls_that_fail_still_count(desk, monkeypatch, problem):
+    class Messages:
+        def parse(self, **_):
+            if problem == "cut off":
+                Reading.model_validate_json('{"facts": [')
+            raise anthropic.APITimeoutError(request=httpx.Request("POST", "http://test"))
+
+    class Client:
+        def __init__(self, **_):
+            self.messages = Messages()
+
+    monkeypatch.setattr(anthropic, "Anthropic", Client)
+    before = db.model_calls_today()
+    with pytest.raises(agents.AgentProblem, match=problem):
+        agents._ask("Reader agent", "reader", "", Reading)
+    assert db.model_calls_today() == before + 1
+
+
+def test_record_times_are_shown_in_utc():
+    india = timezone(timedelta(hours=5, minutes=30))
+    assert main.nice_time(datetime(2026, 12, 31, 2, 0, tzinfo=india)) == "Dec 30, 2026, 20:30 UTC"
 
 
 def test_record_downloads(desk):

@@ -1,7 +1,7 @@
 """The checks, without a database or a model."""
 import pytest
 
-from app import checks, files
+from app import authority, checks, files
 from app.models import Fact, ReadFact
 from tests import fake_agents
 
@@ -67,12 +67,15 @@ def test_a_claim_older_than_five_years_is_not_counted():
     assert facts.recent_claims() == []
 
 
-@pytest.mark.parametrize("total, authority, limit", [(25_000_000, "met", "met"), (25_000_001, "not met", "met"), (50_000_001, "not met", "not met")])
-def test_limits_at_their_edges(total, authority, limit):
+@pytest.mark.parametrize("total, limit, size, refer_to", [
+    (1_999_999, "met", "not met", "Grace Holloway"), (10_000_000, "met", "met", "Grace Holloway"), (10_000_001, "not met", "met", "Grace Holloway"),
+    (50_000_000, "not met", "met", "Grace Holloway"), (50_000_001, "not met", "met", "Helen Marsh")])
+def test_limits_at_their_edges(total, limit, size, refer_to):
     facts = checks.Facts([Fact(fact="stated_total", value=str(total), file="application.pdf"),
                           Fact(fact="insured_value", item=1, value=str(total), file="locations.xlsx")])
     results = {r["rule"]: r["result"] for r in checks.apply_rules(facts)}
-    assert (results[4], results[3]) == (authority, limit)
+    assert (results[4], results[3]) == (limit, size)
+    assert authority.higher_authority(facts)[0] == refer_to
 
 
 def test_unusual_business_wording_is_left_to_the_review_agent():

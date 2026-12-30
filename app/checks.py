@@ -56,6 +56,11 @@ def parse(fact: str, text: str) -> str:
         if text.lower() not in ("yes", "no"):
             raise ValueError("Sprinklers needs yes or no.")
         return text.lower()
+    if fact == "no_claims":
+        # Any other words here could describe claims, and would be counted as having none.
+        if text.lower() != "none":
+            raise ValueError("Enter each claim's date, cause and amount, or tick that there were none.")
+        return "none"
     if fact == "place":
         if not re.fullmatch(r".+, [A-Z]{2}", text):
             raise ValueError("City and state needs a form such as Toledo, OH.")
@@ -291,7 +296,7 @@ def apply_rules(facts: Facts) -> list[dict]:
 
     total = facts.total()
     text = f"${total:,}" if total is not None else "No agreed total"
-    add(3, None if total is None else 2_000_000 <= total <= 50_000_000, text, ["stated_total"])
+    add(3, None if total is None else total >= 2_000_000, text, ["stated_total"])
     add(4, None if total is None else total <= UNDERWRITER_LIMIT, f"{text} against a limit of ${UNDERWRITER_LIMIT:,}", ["stated_total"])
 
     furniture = bool(business) and "furniture" in business.casefold()

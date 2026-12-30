@@ -36,6 +36,7 @@ def _ask(agent: str, prompt_name: str, content: str, shape):
             output_format=shape,
         )
     except ValidationError:
+        db.count_model_call(agent, MODEL, 0, 0)  # it was still a paid call. The tokens aren't known here.
         raise AgentProblem(f"The {agent.lower()}'s answer was cut off. Try again.")
     except anthropic.AuthenticationError:
         raise AgentProblem("The model key is missing or was refused. Check ANTHROPIC_API_KEY.")
@@ -43,6 +44,9 @@ def _ask(agent: str, prompt_name: str, content: str, shape):
         raise AgentProblem("The model provider is limiting requests. Try again in a minute.")
     except anthropic.APIStatusError as error:
         raise AgentProblem(f"The model provider returned an error ({error.status_code}). Try again.")
+    except anthropic.APITimeoutError:
+        db.count_model_call(agent, MODEL, 0, 0)  # the provider may have done the work and charged for it
+        raise AgentProblem("The model provider took too long. Try again.")
     except anthropic.APIConnectionError:
         raise AgentProblem("The model provider couldn't be reached. Try again.")
     db.count_model_call(agent, response.model, response.usage.input_tokens, response.usage.output_tokens)

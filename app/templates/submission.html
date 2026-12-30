@@ -17,6 +17,17 @@
   {% else %}<b>{{ show(kind, found[0].value) }}</b>{% endif %}
 {% endmacro %}
 
+{% macro claim_rows(first, rows) %}
+  {% for n in range(first, first + rows) %}
+  <div class="grid claim">
+    <label>Date of claim<input name="value:claim_date#{{ n }}" autocomplete="off" placeholder="June 3, 2023"></label>
+    <label>Cause<input name="value:claim_cause#{{ n }}" autocomplete="off"></label>
+    <label>Amount paid<input name="value:claim_paid#{{ n }}" autocomplete="off" placeholder="$18,200"></label>
+  </div>
+  {% endfor %}
+  <div class="row"><button type="button" data-add-claim>Add another claim</button></div>
+{% endmacro %}
+
 {% block main %}
 <p class="crumb"><a href="/">Submissions</a></p>
 <div class="heading">
@@ -78,6 +89,12 @@
       <label>{{ g.label }}<input name="value:{{ g.key }}" autocomplete="off"></label>
       {% endfor %}
     </div>
+    {% if state.gaps|selectattr("key", "equalto", "no_claims")|list %}
+    <h3>Claims in the last five years</h3>
+    <div class="choices"><label><input type="checkbox" name="value:no_claims" value="none"> The broker confirmed there were no claims</label></div>
+    <p class="hint">Otherwise, enter each claim. Leave spare lines blank.</p>
+    {{ claim_rows(1, 2) }}
+    {% endif %}
     <div class="grid">
       <label>Where it came from<input name="source" required value="{{ replies[0] if replies else '' }}" placeholder="File name, or phone call with…"></label>
       <label>Their exact words<input name="quote" autocomplete="off"></label>
@@ -168,6 +185,19 @@
       <div class="row"><button>Save correction</button></div>
     </form>
   </details>
+  {% if facts.claims or facts.get("no_claims") %}
+  <details>
+    <summary>Add a claim that isn't listed</summary>
+    <form method="post" action="/submissions/{{ row.id }}/facts" class="stack">
+      {{ claim_rows((facts.claims|max if facts.claims else 0) + 1, 1) }}
+      <div class="grid">
+        <label>Where it came from<input name="source" required></label>
+        <label>The exact words<input name="quote" autocomplete="off"></label>
+      </div>
+      <div class="row"><button>Save claim</button></div>
+    </form>
+  </details>
+  {% endif %}
   {% endif %}
 </section>
 
@@ -223,19 +253,18 @@
   <p class="made"><b>{{ state.decision.actor }}</b> chose <b>{{ state.decision.choice }}</b>{% if state.decision.refer_to %} to <b>{{ state.decision.refer_to }}</b>{% endif %}{% if state.decision.differs %}, which differs from the suggestion to {{ state.decision.suggested }}{% endif %}.<br>{{ state.decision.reason }}</p>
   {% endif %}
   {% if may_decide %}
-  {% set only_refer = over_limit and not state.referred_to %}
-  {% if only_refer %}<p>The total of {{ show("stated_total", facts.total()) }} is above your {{ show("stated_total", limit) }} limit, so you can only refer it.</p>{% endif %}
+  {% if no_quote %}<p>You can't quote this yourself. {{ no_quote|join(" ") }} You can refer or decline it.</p>{% endif %}
   <form method="post" action="/submissions/{{ row.id }}/decide" class="stack">
     <fieldset class="choices">
       <legend>{{ "Change the decision" if row.status == "decided" else "Your decision" }}</legend>
-      <label><input type="radio" name="choice" value="quote" required {{ "disabled" if only_refer }}> Quote</label>
-      <label><input type="radio" name="choice" value="decline" {{ "disabled" if only_refer }}> Decline</label>
+      <label><input type="radio" name="choice" value="quote" required {{ "disabled" if no_quote }}> Quote</label>
+      <label><input type="radio" name="choice" value="decline"> Decline</label>
       {% if not state.referred_to %}<label><input type="radio" name="choice" value="refer"> Refer</label>{% endif %}
       {% if row.status != "decided" %}<label><input type="radio" name="choice" value="return"> Send back to the assistant</label>{% endif %}
     </fieldset>
     {% if not state.referred_to %}
     <label>If referring, to whom
-      <select name="refer_to"><option value="">Choose a senior underwriter</option>{% for s in seniors %}<option>{{ s }}</option>{% endfor %}</select></label>
+      <select name="refer_to"><option value="">Choose a person</option>{% for name in refer_options %}<option>{{ name }}</option>{% endfor %}</select></label>
     {% endif %}
     <label for="reason">Reason</label>
     <textarea id="reason" name="reason" rows="3" required></textarea>
@@ -297,6 +326,16 @@
       try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).value); button.textContent = "Copied"; }
       catch (e) { button.textContent = "Couldn't copy"; }
       setTimeout(function () { button.textContent = label; }, 1500);
+    });
+  });
+  document.querySelectorAll("[data-add-claim]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const rows = button.form.querySelectorAll(".claim"), last = rows[rows.length - 1], added = last.cloneNode(true);
+      added.querySelectorAll("input").forEach(function (input) {
+        input.value = "";
+        input.name = input.name.replace(/\d+$/, function (n) { return Number(n) + 1; });
+      });
+      last.after(added);
     });
   });
   {% if row.status == "working" %}

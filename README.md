@@ -8,7 +8,7 @@ A desk where agents turn a broker's email into a checked file, an underwriter de
 2. **Plain code** checks that every quote is really in the file and supports the value. It then finds missing items and files that disagree, and tests the guide's rules.
 3. **An underwriting assistant** settles what's open, with a drafted email to the broker, and confirms the facts.
 4. **The review agent** tests the same eight rules on its own and suggests quote, decline or refer, with reasons.
-5. **An underwriter** decides and writes the reason. Above $25,000,000 the server accepts only a referral, and the named senior underwriter then decides.
+5. **An underwriter** decides and writes the reason. They can quote up to $10,000,000 when the guide's business, state, size and building rules are met. Otherwise the server accepts only a referral or a decline. A senior underwriter decides referrals up to $50,000,000, and the Chief Underwriting Officer decides above that.
 6. **The record** gains a line at every step.
 
 ## Run it on your machine
@@ -28,7 +28,7 @@ Open http://localhost:8000, sign in with your passcode, and choose a person. You
 
 **Tests** use stand-in agents, so they need no key: `createdb tarnfield_test && .venv/bin/python -m pytest`
 
-**Scores** use the real agents and cost money: `.venv/bin/python -m evals.score`
+**Scores** use the real agents and cost money: `MAX_MODEL_CALLS_PER_DAY=60 .venv/bin/python -m evals.score`. A full run makes about 33 calls, which is over the app's usual limit of 30 a day.
 
 ## Where things are
 
@@ -53,13 +53,27 @@ Open http://localhost:8000, sign in with your passcode, and choose a person. You
 - **The broker email is written by code, not a model,** so no open item is left out. The app never sends it.
 - **The record can only grow.** The app's database user gives up the right to change or delete lines, and a trigger refuses it too. Someone who owns the database could remove both, so a real deployment should give the app a separate user.
 
+## What the client told us
+
+Dana Whitfield, Head of Underwriting Operations, December 30, 2026:
+
+- An underwriter can quote up to $10 million and a senior underwriter up to $50 million. Above that it goes to the Chief Underwriting Officer. This replaced our assumed limit of $25 million.
+- Any exception to the appetite guide, which covers industries, building types and states, is referred whatever its size.
+- There is no referral rule based on claims history.
+- About four in ten submissions arrive with something missing, most often claims history or building details. Assistants write to the broker for it.
+- Conflicting figures are also common, especially building values that differ between the form and the schedule. They ask the broker which is right.
+- She has no figures for what is still wrong once a file reaches an underwriter.
+
 ## Assumptions
 
-The brief doesn't give these, so they are invented:
+Neither the brief nor the client gave these, so they are invented:
 
-- Every rule and number in `guide/appetite-guide.md`, including the $25,000,000 limit.
-- An underwriter may go against the guide within their limit if they write why. The record marks it as differing from the suggestion.
-- A referred file is decided only by the senior underwriter it was referred to.
+- Every rule and number in `guide/appetite-guide.md`, apart from the limits and the rule on exceptions above.
+- The limits apply to quoting. An underwriter may decline at any size.
+- Quoting when rule 1, 2, 3, 5 or 6 isn't met counts as an exception. The app suggests declining when rule 1, 2, 3 or 5 isn't met, and the underwriter can refer it instead.
+- More than three claims in five years, or more than $250,000 paid, leads the app to suggest referring. The start date rule works the same way. Neither stops an underwriter from quoting within their limit if they write why.
+- An exception goes to a senior underwriter up to $50,000,000, and to the Chief Underwriting Officer above that.
+- A referred file is decided only by the person it was referred to.
 - The date on the covering note is the date received.
 - Assistants copy the checked facts into the policy system by hand.
 

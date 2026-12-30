@@ -4,7 +4,7 @@ import json
 import threading
 import uuid
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, Form, Request
@@ -36,7 +36,15 @@ app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(HERE / "templates")
 templates.env.globals.update(show=checks.show, labels=checks.LABELS, people=config.PEOPLE)
 templates.env.filters["short_date"] = lambda d: f"{date.fromisoformat(d):%b} {date.fromisoformat(d).day}" if d else "Not settled"
-templates.env.filters["nice_time"] = lambda t: f"{t:%b} {t.day}, {t.year}, {t:%H:%M} UTC"
+
+
+def nice_time(at) -> str:
+    """Postgres answers in the server's own time zone, so convert before calling it UTC."""
+    at = at.astimezone(timezone.utc)
+    return f"{at:%b} {at.day}, {at.year}, {at:%H:%M} UTC"
+
+
+templates.env.filters["nice_time"] = nice_time
 
 STATUSES = ["ready to decide", "referred", "needs checking", "waiting on broker", "working", "failed", "new", "decided"]
 
@@ -135,11 +143,12 @@ def submission_page(request: Request, submission_id: str):
     state = flow.state_of(submission_id)
     facts = flow.facts_of(state) if state.get("facts") else None
     page = {"person": person, "row": row, "state": state, "facts": facts, "problem": request.session.pop("problem", ""),
-            "whole": checks.WHOLE, "seniors": authority.seniors(), "record": db.record_of(submission_id),
-            "runs": db.runs_of(row["case_id"]), "known_files": [f["name"] for f in state.get("files", [])], "replies": [], "limit": config.UNDERWRITER_LIMIT}
+            "whole": checks.WHOLE, "record": db.record_of(submission_id),
+            "runs": db.runs_of(row["case_id"]), "known_files": [f["name"] for f in state.get("files", [])], "replies": []}
     if facts:
         page["email"] = checks.broker_email(facts, state["gaps"]) if state["gaps"] else ""
-        page["over_limit"] = facts.total() is not None and facts.total() > config.UNDERWRITER_LIMIT
+        page["refer_options"] = authority.higher_authority(facts)
+        page["no_quote"] = authority.why_no_quote(state, facts) if state.get("review") and not state.get("referred_to") else []
         page["copy_text"] = copy_text(facts, state)
         if state["asked_broker"]:
             page["replies"] = [d.name for d in files.reply_files(row["case_id"])]
@@ -218,6 +227,8 @@ async def change_facts(request: Request, submission_id: str):
         authority.check_assistant(person)
         if not typed:
             raise ValueError("Type at least one value.")
+        if "no_claims" in typed and any(k.startswith("claim_") for k in typed):
+            raise ValueError("Enter the claims or tick that there were none, not both.")
         if not source:
             raise ValueError("Say where the answer came from.")
         added = []
