@@ -3,6 +3,7 @@ import os
 import tomllib
 from pathlib import Path
 
+import yaml
 from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -10,6 +11,7 @@ SAMPLES = ROOT / "samples"
 CONFIG = ROOT / "config"
 GUIDE_FILE = CONFIG / "appetite-guide.md"
 RULES = tomllib.loads((CONFIG / "rules.toml").read_text())
+PROMPTS = yaml.safe_load((CONFIG / "prompts.yaml").read_text())
 PEOPLE = tomllib.loads((CONFIG / "people.toml").read_text())
 
 load_dotenv(ROOT / ".env")  # for running on your own machine. A host sets these itself.

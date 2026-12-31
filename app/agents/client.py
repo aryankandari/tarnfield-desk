@@ -1,16 +1,13 @@
 """One call to the model, with a fixed answer format, a daily limit and errors a person can act on."""
 import hashlib
-from pathlib import Path
 
 import openai
 from langsmith.wrappers import wrap_openai
 from pydantic import ValidationError
 
 from ..domain import CallInfo
-from ..settings import MAX_MODEL_CALLS_PER_DAY, MODEL, MODEL_KEY, MODEL_URL
+from ..settings import MAX_MODEL_CALLS_PER_DAY, MODEL, MODEL_KEY, MODEL_URL, PROMPTS
 from ..storage import db
-
-PROMPTS = Path(__file__).parent / "prompts"
 
 
 class AgentProblem(Exception):
@@ -19,7 +16,7 @@ class AgentProblem(Exception):
 
 def _prompt(name: str) -> tuple[str, str]:
     """The prompt and its version. The version is a fingerprint, so it changes whenever the words do."""
-    text = (PROMPTS / f"{name}.md").read_text()
+    text = PROMPTS[name]
     return text, f"{name}-{hashlib.sha256(text.encode()).hexdigest()[:8]}"
 
 

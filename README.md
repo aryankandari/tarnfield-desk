@@ -44,8 +44,8 @@ Open http://localhost:8000, sign in with your passcode, and choose a person. You
 
 | Folder | What it holds |
 | --- | --- |
-| `config/` | What the client can change without code: `rules.toml` (limits, states, business types, claims, dates), `people.toml`, and the guide the review agent reads |
-| `app/agents/` | The model call, the reader agent, the review agent and their prompts |
+| `config/` | What the client can change without code: `rules.toml` (limits, states, business types, claims, dates), `prompts.yaml` (what each agent is told), `people.toml`, and the guide the review agent reads |
+| `app/agents/` | The model call, the reader agent and the review agent |
 | `app/domain/` | Facts, quote checks, the eight rules, authority, guardrails and the broker email. It uses no web, database or model |
 | `app/workflow/` | The path from files to decision, with its stops for a person (LangGraph) |
 | `app/storage/` | Postgres, the record and the broker files |
