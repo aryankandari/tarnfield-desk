@@ -8,7 +8,6 @@ Results go to evals/results.md and evals/results.json.
 """
 import argparse
 import json
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -135,8 +134,8 @@ if __name__ == "__main__":
     options.add_argument("--runs", type=int, default=3)
     runs = options.parse_args().runs
     db.set_up()
-    with ThreadPoolExecutor(4) as workers:
-        results = [r for group in workers.map(one_run, [c for c in files.case_ids() for _ in range(runs)]) for r in group]
+    # One at a time, because the free plan allows few tokens a minute.
+    results = [r for case_id in files.case_ids() for _ in range(runs) for r in one_run(case_id)]
     db.pool.close()
     text = report(results, runs)
     (HERE / "results.md").write_text(text)

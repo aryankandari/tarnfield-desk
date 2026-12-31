@@ -11,7 +11,7 @@ services:
         fromDatabase: {name: tarnfield-db, property: connectionString}
       - key: SESSION_SECRET
         generateValue: true
-      - key: ANTHROPIC_API_KEY
+      - key: MODEL_KEY
         sync: false
       - key: DEMO_PASSCODE
         sync: false

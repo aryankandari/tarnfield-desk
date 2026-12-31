@@ -2,8 +2,8 @@
 import json
 from datetime import datetime, timedelta, timezone
 
-import anthropic
 import httpx
+import openai
 import psycopg
 import pytest
 
@@ -240,28 +240,59 @@ def test_signing_in_is_required(desk):
 
 
 def test_daily_limit_on_model_calls(desk, monkeypatch):
+    monkeypatch.setattr(agents, "MODEL_KEY", "test")
     monkeypatch.setattr(agents, "MAX_MODEL_CALLS_PER_DAY", 0)
     with pytest.raises(agents.AgentProblem, match="limit"):
         agents._ask("Reader agent", "reader", "", None)
 
 
-@pytest.mark.parametrize("problem", ["cut off", "too long"])
-def test_paid_calls_that_fail_still_count(desk, monkeypatch, problem):
-    class Messages:
-        def parse(self, **_):
-            if problem == "cut off":
-                Reading.model_validate_json('{"facts": [')
-            raise anthropic.APITimeoutError(request=httpx.Request("POST", "http://test"))
+REAL_CLIENT = openai.OpenAI
 
-    class Client:
-        def __init__(self, **_):
-            self.messages = Messages()
 
-    monkeypatch.setattr(anthropic, "Anthropic", Client)
-    before = db.model_calls_today()
-    with pytest.raises(agents.AgentProblem, match=problem):
+def model_that_answers(monkeypatch, handler):
+    """The real client, with its web requests answered by handler."""
+    monkeypatch.setattr(agents, "MODEL_KEY", "test")
+    monkeypatch.setattr(openai, "OpenAI", lambda **options: REAL_CLIENT(
+        **{**options, "max_retries": 0}, http_client=httpx.Client(transport=httpx.MockTransport(handler))))
+
+
+def reply(content):
+    return httpx.Response(200, json={
+        "id": "x", "object": "chat.completion", "created": 0, "model": "test-model",
+        "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": content}}],
+        "usage": {"prompt_tokens": 7, "completion_tokens": 3, "total_tokens": 10}})
+
+
+def test_the_agents_request_and_answer(desk, monkeypatch):
+    sent = {}
+
+    def handler(request):
+        sent.update(json.loads(request.content))
+        return reply('{"facts": [], "flagged_text": []}')
+
+    model_that_answers(monkeypatch, handler)
+    answer, call = agents._ask("Reader agent", "reader", "the files", Reading)
+    assert answer == Reading(facts=[], flagged_text=[]) and (call.model, call.input_tokens) == ("test-model", 7)
+    assert sent["response_format"]["json_schema"]["strict"] and "tools" not in sent
+    assert [m["role"] for m in sent["messages"]] == ["system", "user"]
+
+
+def test_paid_calls_that_fail_still_count(desk, monkeypatch):
+    def too_slow(request):
+        raise httpx.ReadTimeout("slow", request=request)
+
+    for handler, problem in ((lambda _: reply('{"facts": ['), "cut off"), (too_slow, "too long")):
+        model_that_answers(monkeypatch, handler)
+        before = db.model_calls_today()
+        with pytest.raises(agents.AgentProblem, match=problem):
+            agents._ask("Reader agent", "reader", "", Reading)
+        assert db.model_calls_today() == before + 1
+
+
+def test_a_missing_key_is_explained(desk, monkeypatch):
+    monkeypatch.setattr(agents, "MODEL_KEY", "")
+    with pytest.raises(agents.AgentProblem, match="No model key"):
         agents._ask("Reader agent", "reader", "", Reading)
-    assert db.model_calls_today() == before + 1
 
 
 def test_record_times_are_shown_in_utc():

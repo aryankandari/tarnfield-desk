@@ -4,12 +4,12 @@ Neither has any tools. They can't decide, send, save or open anything. They retu
 """
 import hashlib
 
-import anthropic
+import openai
 from pydantic import ValidationError
 
 from . import db
 from .checks import Facts, show
-from .config import GUIDE_FILE, MAX_MODEL_CALLS_PER_DAY, MODEL, ROOT
+from .config import GUIDE_FILE, MAX_MODEL_CALLS_PER_DAY, MODEL, MODEL_KEY, MODEL_URL, ROOT
 from .files import Document
 from .models import CallInfo, Reading, Review
 
@@ -25,36 +25,39 @@ def _prompt(name: str) -> tuple[str, str]:
 
 
 def _ask(agent: str, prompt_name: str, content: str, shape):
+    if not MODEL_KEY:
+        raise AgentProblem("No model key is set, so the agents can't run. Add MODEL_KEY to the settings.")
     if db.model_calls_today() >= MAX_MODEL_CALLS_PER_DAY:
         raise AgentProblem("Today's limit on agent runs has been reached. Finished submissions still open as usual.")
     prompt, version = _prompt(prompt_name)
+    # A free plan allows few tokens a minute. The client waits and retries when it is told to slow down.
+    client = openai.OpenAI(base_url=MODEL_URL, api_key=MODEL_KEY, timeout=120, max_retries=5)
     try:
-        response = anthropic.Anthropic(timeout=180).messages.parse(
-            model=MODEL, max_tokens=16000, system=prompt,
-            output_config={"effort": "medium"},
-            messages=[{"role": "user", "content": content}],
-            output_format=shape,
+        response = client.chat.completions.create(
+            model=MODEL, max_completion_tokens=6000, reasoning_effort="medium",
+            messages=[{"role": "system", "content": prompt}, {"role": "user", "content": content}],
+            response_format={"type": "json_schema", "json_schema": {
+                "name": shape.__name__, "strict": True, "schema": shape.model_json_schema()}},
         )
-    except ValidationError:
-        db.count_model_call(agent, MODEL, 0, 0)  # it was still a paid call. The tokens aren't known here.
-        raise AgentProblem(f"The {agent.lower()}'s answer was cut off. Try again.")
-    except anthropic.AuthenticationError:
-        raise AgentProblem("The model key is missing or was refused. Check ANTHROPIC_API_KEY.")
-    except anthropic.RateLimitError:
-        raise AgentProblem("The model provider is limiting requests. Try again in a minute.")
-    except anthropic.APIStatusError as error:
+    except (openai.AuthenticationError, openai.PermissionDeniedError):
+        raise AgentProblem("The model key was refused. Check MODEL_KEY.")
+    except openai.RateLimitError:
+        raise AgentProblem("The model provider's limit has been reached. Try again in a few minutes.")
+    except openai.APIStatusError as error:
         raise AgentProblem(f"The model provider returned an error ({error.status_code}). Try again.")
-    except anthropic.APITimeoutError:
-        db.count_model_call(agent, MODEL, 0, 0)  # the provider may have done the work and charged for it
+    except openai.APITimeoutError:
+        db.count_model_call(agent, MODEL, 0, 0)  # the provider may have done the work. The tokens aren't known.
         raise AgentProblem("The model provider took too long. Try again.")
-    except anthropic.APIConnectionError:
+    except openai.APIConnectionError:
         raise AgentProblem("The model provider couldn't be reached. Try again.")
-    db.count_model_call(agent, response.model, response.usage.input_tokens, response.usage.output_tokens)
-    if response.stop_reason != "end_turn" or response.parsed_output is None:
-        raise AgentProblem(f"The {agent.lower()} gave no usable answer ({response.stop_reason}). Try again, or handle this file by hand.")
-    return response.parsed_output, CallInfo(
-        agent=agent, model=response.model, prompt_version=version,
-        input_tokens=response.usage.input_tokens, output_tokens=response.usage.output_tokens)
+    used = response.usage
+    db.count_model_call(agent, response.model, used.prompt_tokens, used.completion_tokens)
+    try:
+        answer = shape.model_validate_json(response.choices[0].message.content or "")
+    except ValidationError:
+        raise AgentProblem(f"The {agent.lower()}'s answer was cut off or incomplete. Try again, or handle this file by hand.")
+    return answer, CallInfo(agent=agent, model=response.model, prompt_version=version,
+                            input_tokens=used.prompt_tokens, output_tokens=used.completion_tokens)
 
 
 def read_submission(documents: list[Document]) -> tuple[Reading, CallInfo]:

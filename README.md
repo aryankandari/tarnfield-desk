@@ -13,7 +13,7 @@ A desk where agents turn a broker's email into a checked file, an underwriter de
 
 ## Run it on your machine
 
-You need Python 3.12 or later, Postgres and a Claude API key.
+You need Python 3.12 or later, Postgres and a model key. A free one from console.groq.com is enough.
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
@@ -45,6 +45,7 @@ Open http://localhost:8000, sign in with your passcode, and choose a person. You
 
 ## Choices worth explaining
 
+- **The model is open and can be moved.** The agents use gpt-oss-120b, an open-weight model, hosted by Groq. Its name and address are settings (`MODEL`, `MODEL_URL`), so an insurer could run it on its own servers and keep broker files in-house. A server used that way must support answers in a fixed JSON format.
 - **A fact can't arrive without a source.** Every field in the reader's answer is required, so an unknown fact is simply absent. Code sets aside any fact whose quote isn't in the file, doesn't contain the value, or comes from another location's row.
 - **Files that disagree give no value.** Both figures are shown and neither is used until a person settles it.
 - **The rules are tested twice.** Code works them out, and the review agent does so without seeing code's answer. Code's result stands. If the agent's suggestion doesn't follow from the results, the page says so and suggests referring. The one exception is a business type worded in a way code doesn't recognise, which the agent judges.
@@ -101,4 +102,4 @@ Not run yet. `evals/score.py` writes them to `evals/results.md`.
 
 ## Data
 
-Broker files are sent to the Claude API. Claude Opus 5.6 needs 30-day data retention, which a real insurer would want to know before using it.
+The text of broker files is sent to Groq, which runs the model on its servers. [Groq says](https://console.groq.com/docs/your-data) it doesn't keep requests by default, but may keep some for up to 30 days to deal with faults or abuse, unless the customer opts out. Only made-up files are used here. A real insurer would settle this first, or run the model itself.
