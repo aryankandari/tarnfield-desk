@@ -8,7 +8,7 @@
   <form method="post" action="/sign-in" class="stack">
     {% if not unlocked %}
     <label for="passcode">Passcode</label>
-    <input id="passcode" name="passcode" type="password" required autocomplete="off">
+    <input id="passcode" name="passcode" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false">
     {% endif %}
     <fieldset class="people">
       <legend>Person</legend>
