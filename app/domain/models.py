@@ -1,4 +1,5 @@
 """The shapes that move between the agents, the checks and the screens."""
+from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -9,6 +10,14 @@ FactName = Literal[
     "place", "insured_value", "year_built", "sprinklers",
     "claim_date", "claim_cause", "claim_paid",
 ]
+
+
+@dataclass
+class Document:
+    """One broker file, split into labelled pieces of text."""
+    name: str
+    sha256: str
+    pieces: dict[str, str]  # label -> text
 
 
 class Strict(BaseModel):

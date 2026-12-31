@@ -7,9 +7,13 @@ import openai
 import psycopg
 import pytest
 
-from app import agents, db, flow, main
-from app.config import ROOT
-from app.models import Reading
+from app import agents
+from app.agents import client as model
+from app.domain import Reading
+from app.settings import ROOT
+from app.storage import db
+from app.web.common import nice_time
+from app.workflow import flow
 from tests import fake_agents
 
 KEY = {c["id"]: c for c in json.loads((ROOT / "evals" / "answer-key.json").read_text())["cases"]}
@@ -240,10 +244,10 @@ def test_signing_in_is_required(desk):
 
 
 def test_daily_limit_on_model_calls(desk, monkeypatch):
-    monkeypatch.setattr(agents, "MODEL_KEY", "test")
-    monkeypatch.setattr(agents, "MAX_MODEL_CALLS_PER_DAY", 0)
+    monkeypatch.setattr(model, "MODEL_KEY", "test")
+    monkeypatch.setattr(model, "MAX_MODEL_CALLS_PER_DAY", 0)
     with pytest.raises(agents.AgentProblem, match="limit"):
-        agents._ask("Reader agent", "reader", "", None)
+        model.ask("Reader agent", "reader", "", None)
 
 
 REAL_CLIENT = openai.OpenAI
@@ -251,7 +255,7 @@ REAL_CLIENT = openai.OpenAI
 
 def model_that_answers(monkeypatch, handler):
     """The real client, with its web requests answered by handler."""
-    monkeypatch.setattr(agents, "MODEL_KEY", "test")
+    monkeypatch.setattr(model, "MODEL_KEY", "test")
     monkeypatch.setattr(openai, "OpenAI", lambda **options: REAL_CLIENT(
         **{**options, "max_retries": 0}, http_client=httpx.Client(transport=httpx.MockTransport(handler))))
 
@@ -271,7 +275,7 @@ def test_the_agents_request_and_answer(desk, monkeypatch):
         return reply('{"facts": [], "flagged_text": []}')
 
     model_that_answers(monkeypatch, handler)
-    answer, call = agents._ask("Reader agent", "reader", "the files", Reading)
+    answer, call = model.ask("Reader agent", "reader", "the files", Reading)
     assert answer == Reading(facts=[], flagged_text=[]) and (call.model, call.input_tokens) == ("test-model", 7)
     assert sent["response_format"]["json_schema"]["strict"] and "tools" not in sent
     assert [m["role"] for m in sent["messages"]] == ["system", "user"]
@@ -285,19 +289,19 @@ def test_paid_calls_that_fail_still_count(desk, monkeypatch):
         model_that_answers(monkeypatch, handler)
         before = db.model_calls_today()
         with pytest.raises(agents.AgentProblem, match=problem):
-            agents._ask("Reader agent", "reader", "", Reading)
+            model.ask("Reader agent", "reader", "", Reading)
         assert db.model_calls_today() == before + 1
 
 
 def test_a_missing_key_is_explained(desk, monkeypatch):
-    monkeypatch.setattr(agents, "MODEL_KEY", "")
+    monkeypatch.setattr(model, "MODEL_KEY", "")
     with pytest.raises(agents.AgentProblem, match="No model key"):
-        agents._ask("Reader agent", "reader", "", Reading)
+        model.ask("Reader agent", "reader", "", Reading)
 
 
 def test_record_times_are_shown_in_utc():
     india = timezone(timedelta(hours=5, minutes=30))
-    assert main.nice_time(datetime(2026, 12, 31, 2, 0, tzinfo=india)) == "Dec 30, 2026, 20:30 UTC"
+    assert nice_time(datetime(2026, 12, 31, 2, 0, tzinfo=india)) == "Dec 30, 2026, 20:30 UTC"
 
 
 def test_record_downloads(desk):

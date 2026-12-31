@@ -14,11 +14,11 @@ from langgraph.checkpoint.postgres import PostgresSaver
 from langgraph.graph import START, StateGraph
 from langgraph.types import Command, interrupt
 
-from . import agents, db
-from .checks import Facts, combine, find_gaps, apply_rules, verify
-from .config import GUIDE_FILE, GUIDE_VERSION
-from .files import broker_files, reply_files
-from .models import Fact
+from .. import agents
+from ..domain import Fact, Facts, apply_rules, combine, find_gaps, verify
+from ..settings import GUIDE_FILE, RULES
+from ..storage import db
+from ..storage.files import broker_files, reply_files
 
 
 class State(TypedDict, total=False):
@@ -48,7 +48,7 @@ def write(state: State, event_id: str, actor: str, role: str, action: str, **ext
     db.add_line(event_id, state["submission_id"], actor, role, action, {
         "files": state["files"], "facts": state["facts"],
         "gaps": find_gaps(facts, state["rejected"]), "rules": apply_rules(facts),
-        "guide": {"version": GUIDE_VERSION, "sha256": hashlib.sha256(GUIDE_FILE.read_bytes()).hexdigest()},
+        "guide": {"version": RULES["version"], "sha256": hashlib.sha256(GUIDE_FILE.read_bytes()).hexdigest()},
         **extra})
 
 

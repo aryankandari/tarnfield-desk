@@ -10,6 +10,7 @@ os.environ.update(DEMO_PASSCODE="test", SESSION_SECRET="test-only", SECURE_COOKI
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app import agents, main  # noqa: E402
+from app.web import actions  # noqa: E402
 from tests import fake_agents  # noqa: E402
 
 
@@ -27,7 +28,7 @@ def desk(_app, monkeypatch):
     """The running app with stand-in agents. Background work runs at once, so tests don't wait."""
     monkeypatch.setattr(agents, "read_submission", fake_agents.read_submission)
     monkeypatch.setattr(agents, "review_submission", fake_agents.review_submission)
-    monkeypatch.setattr(main, "in_background", lambda work, *args: work(*args))
+    monkeypatch.setattr(actions, "in_background", lambda work, *args: work(*args))
     _app.cookies.clear()
     _app.post("/sign-in", data={"person": "asha", "passcode": "test"})
     return Desk(_app)
@@ -42,7 +43,7 @@ class Desk:
 
     def fresh(self, case_id):
         """A new run of a sample, read and waiting for the assistant."""
-        from app import db
+        from app.storage import db
         submission_id = db.add_submission(case_id)
         self.do(submission_id, "read")
         return submission_id
@@ -59,5 +60,5 @@ class Desk:
         return response.text
 
     def status(self, submission_id):
-        from app import db
+        from app.storage import db
         return db.submission(submission_id)["status"]

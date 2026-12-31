@@ -3,7 +3,7 @@ WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app app
-COPY guide guide
+COPY config config
 COPY samples samples
 RUN useradd --create-home desk
 USER desk

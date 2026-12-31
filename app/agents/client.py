@@ -1,17 +1,15 @@
-"""The two agents. Each makes one call to the model and returns a checked shape.
-
-Neither has any tools. They can't decide, send, save or open anything. They return a list, and the app does the rest.
-"""
+"""One call to the model, with a fixed answer format, a daily limit and errors a person can act on."""
 import hashlib
+from pathlib import Path
 
 import openai
 from pydantic import ValidationError
 
-from . import db
-from .checks import Facts, show
-from .config import GUIDE_FILE, MAX_MODEL_CALLS_PER_DAY, MODEL, MODEL_KEY, MODEL_URL, ROOT
-from .files import Document
-from .models import CallInfo, Reading, Review
+from ..domain import CallInfo
+from ..settings import MAX_MODEL_CALLS_PER_DAY, MODEL, MODEL_KEY, MODEL_URL
+from ..storage import db
+
+PROMPTS = Path(__file__).parent / "prompts"
 
 
 class AgentProblem(Exception):
@@ -20,11 +18,11 @@ class AgentProblem(Exception):
 
 def _prompt(name: str) -> tuple[str, str]:
     """The prompt and its version. The version is a fingerprint, so it changes whenever the words do."""
-    text = (ROOT / "app" / "prompts" / f"{name}.md").read_text()
+    text = (PROMPTS / f"{name}.md").read_text()
     return text, f"{name}-{hashlib.sha256(text.encode()).hexdigest()[:8]}"
 
 
-def _ask(agent: str, prompt_name: str, content: str, shape):
+def ask(agent: str, prompt_name: str, content: str, shape):
     if not MODEL_KEY:
         raise AgentProblem("No model key is set, so the agents can't run. Add MODEL_KEY to the settings.")
     if db.model_calls_today() >= MAX_MODEL_CALLS_PER_DAY:
@@ -61,30 +59,3 @@ def _ask(agent: str, prompt_name: str, content: str, shape):
         raise AgentProblem(f"The {agent.lower()}'s answer was cut off or incomplete. Try again, or handle this file by hand.")
     return answer, CallInfo(agent=agent, model=response.model, prompt_version=version,
                             input_tokens=used.prompt_tokens, output_tokens=used.completion_tokens)
-
-
-def read_submission(documents: list[Document]) -> tuple[Reading, CallInfo]:
-    """Reader agent: broker files in, facts with sources out."""
-    parts = []
-    for document in documents:
-        body = "\n".join(f"[{label}] {text}" for label, text in document.pieces.items())
-        parts.append(f'<file name="{document.name}">\n{body}\n</file>')
-    return _ask("Reader agent", "reader", "\n\n".join(parts), Reading)
-
-
-def review_submission(facts: Facts) -> tuple[Review, CallInfo]:
-    """Review agent: confirmed facts and the guide in, an opinion out.
-
-    It never sees the broker's files, so words planted in a covering note can't reach it as a letter would.
-    It also isn't told the code's rule results, so the two can be compared.
-    """
-    lines = [f"{key}: {show(key.split('#')[0], facts.get(key))}" for key in facts.mentions if facts.get(key)]
-    paid = facts.recent_claims() or []
-    figures = [
-        f"Insured values added up: ${facts.locations_sum():,}",
-        f"Claims in the last five years: {len(paid)}, with ${sum(paid):,} paid in total",
-        f"Days from received to start: {facts.days_to_start()}",
-    ]
-    content = (f"<guide>\n{GUIDE_FILE.read_text()}\n</guide>\n\n<facts>\n" + "\n".join(lines) +
-               "\n</facts>\n\n<figures>\n" + "\n".join(figures) + "\n</figures>")
-    return _ask("Review agent", "review", content, Review)

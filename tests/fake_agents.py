@@ -5,8 +5,8 @@ it say nothing about how well the real agents read. evals/score.py measures that
 """
 import re
 
-from app.checks import Facts, apply_rules, suggest
-from app.models import CallInfo, FlaggedText, ReadFact, Reading, Review, RuleOpinion
+from app.domain import Facts, apply_rules, suggest
+from app.domain import CallInfo, FlaggedText, ReadFact, Reading, Review, RuleOpinion
 
 FORM = {
     "insured_name": r"(?:Insured|Name of applicant|Client) (.+)", "broker": r"(?:Broker|Submitted by|Producing broker) (.+)",
@@ -17,7 +17,7 @@ FORM = {
 
 
 def read_submission(documents):
-    from app.checks import parse
+    from app.domain import parse
     text = {d.name: d.pieces for d in documents}
     facts, flagged = [], []
 

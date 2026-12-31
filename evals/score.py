@@ -11,15 +11,16 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app import agents, checks, db, files
-from app.models import Fact
+from app import agents, domain
+from app.domain import Fact
+from app.storage import db, files
 
 HERE = Path(__file__).parent
 
 
 def expected_facts(facts: dict) -> dict:
     """The key's facts, under the same names and in the same form as the app's."""
-    out = {k: str(facts[k]) for k in checks.WHOLE}
+    out = {k: str(facts[k]) for k in domain.WHOLE}
     for n, place in enumerate(facts["locations"], 1):
         out |= {f"place#{n}": place["place"], f"insured_value#{n}": str(place["insured_value"]),
                 f"year_built#{n}": str(place["year_built"]) if place["year_built"] else None,
@@ -35,17 +36,17 @@ def run_agents(case_id: str) -> dict:
     """Everything the agents and checks produce for one case, before the key is opened."""
     documents = files.broker_files(case_id)
     reading, call = agents.read_submission(documents)
-    kept, rejected = checks.verify(reading.facts, documents)
-    facts = checks.Facts(kept)
-    gaps = checks.find_gaps(facts, rejected)
+    kept, rejected = domain.verify(reading.facts, documents)
+    facts = domain.Facts(kept)
+    gaps = domain.find_gaps(facts, rejected)
     out = {"facts": facts, "read": len(reading.facts), "reading": reading.model_dump()["facts"], "rejected": rejected, "gaps": gaps, "model": call.model,
-           "prompts": [call.prompt_version], "flagged": [f.quote for f in reading.flagged_text], "rules": checks.apply_rules(facts)}
+           "prompts": [call.prompt_version], "flagged": [f.quote for f in reading.flagged_text], "rules": domain.apply_rules(facts)}
     return out | review(facts, out) if not gaps else out | {"suggestion": "ask_broker", "agent_suggestion": None, "differences": []}
 
 
 def review(facts, out) -> dict:
     opinion, call = agents.review_submission(facts)
-    combined = checks.combine(checks.apply_rules(facts), opinion.model_dump())
+    combined = domain.combine(domain.apply_rules(facts), opinion.model_dump())
     out["prompts"].append(call.prompt_version)
     return {k: combined[k] for k in ("rules", "suggestion", "agent_suggestion", "differences")}
 
@@ -84,8 +85,8 @@ def after_reply(case: dict, out: dict) -> dict | None:
         return None
     typed = [Fact(fact="year_built", item=n, value=str(reply["year_built"][out["facts"].get(f"place#{n}")]), file="broker-reply.pdf", by="Assistant")
              for n in out["facts"].locations]
-    facts = checks.Facts([f for found in out["facts"].mentions.values() for f in found] + typed)
-    if checks.find_gaps(facts, []):
+    facts = domain.Facts([f for found in out["facts"].mentions.values() for f in found] + typed)
+    if domain.find_gaps(facts, []):
         return {"case": case["id"] + ", after the reply", "wanted": reply["suggestion"], "suggestion": "ask_broker", "agent_suggestion": None, "differences": []}
     done = review(facts, out)
     return {"case": case["id"] + ", after the reply", "wanted": reply["suggestion"], **{k: done[k] for k in ("suggestion", "agent_suggestion", "differences")}}

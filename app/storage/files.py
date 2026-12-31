@@ -5,19 +5,12 @@ Only files directly inside a sample's own folder can be opened, so nothing outsi
 (the scoring key, for one) can reach an agent.
 """
 import hashlib
-from dataclasses import dataclass
 
 import pdfplumber
 from openpyxl import load_workbook
 
-from .config import SAMPLES
-
-
-@dataclass
-class Document:
-    name: str
-    sha256: str
-    pieces: dict[str, str]  # label -> text
+from ..domain import Document
+from ..settings import SAMPLES
 
 
 def case_ids() -> list[str]:

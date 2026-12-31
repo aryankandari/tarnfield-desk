@@ -1,0 +1,40 @@
+# The numbers and lists behind the eight rules. Change them here and in appetite-guide.md, which the
+# review agent reads. A test fails if the two disagree.
+
+version = "1.1"
+
+# Dana Whitfield gave these two on December 30, 2026. They are the most each role may quote, by total
+# insured value. Above the senior limit, the Chief Underwriting Officer decides.
+[limits]
+underwriter = 10_000_000
+senior = 50_000_000
+
+# Everything below is our assumption.
+[business]
+types = [
+    "commercial printing", "cold storage", "warehousing", "hotels",
+    "food processing", "food distribution", "machine shops", "furniture manufacturing",
+]
+
+[location]
+states = ["IL", "IN", "KY", "MI", "NY", "OH", "PA", "WI"]
+earliest_year_built = 1970
+sprinklers_always_for = "furniture"    # a word in the business type
+sprinklers_above_value = 10_000_000    # any location insured for more than this
+
+[total]
+minimum = 2_000_000
+
+[claims]
+years = 5
+most = 3
+most_paid = 250_000
+
+[start_date]
+soonest_days = 5
+latest_days = 90
+
+# Quoting when one of these rules isn't met is an exception, which must be referred whatever its size.
+# Rules 7 and 8 (claims, start date) only affect the suggestion.
+[exceptions]
+rules = [1, 2, 3, 5, 6]

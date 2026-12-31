@@ -1,0 +1,36 @@
+# The made-up people who can sign in. Roles: assistant, underwriter, senior, chief, audit.
+
+[asha]
+name = "Asha Menon"
+role = "assistant"
+title = "Underwriting assistant"
+
+[paul]
+name = "Paul Renner"
+role = "underwriter"
+title = "Underwriter"
+
+[lena]
+name = "Lena Ortiz"
+role = "underwriter"
+title = "Underwriter"
+
+[grace]
+name = "Grace Holloway"
+role = "senior"
+title = "Senior underwriter"
+
+[sam]
+name = "Sam Idris"
+role = "senior"
+title = "Senior underwriter"
+
+[helen]
+name = "Helen Marsh"
+role = "chief"
+title = "Chief Underwriting Officer"
+
+[ruth]
+name = "Ruth Calder"
+role = "audit"
+title = "Internal audit"

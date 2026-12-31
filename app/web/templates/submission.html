@@ -90,7 +90,7 @@
       {% endfor %}
     </div>
     {% if state.gaps|selectattr("key", "equalto", "no_claims")|list %}
-    <h3>Claims in the last five years</h3>
+    <h3>Claims in the last {{ claims_years }} years</h3>
     <div class="choices"><label><input type="checkbox" name="value:no_claims" value="none"> The broker confirmed there were no claims</label></div>
     <p class="hint">Otherwise, enter each claim. Leave spare lines blank.</p>
     {{ claim_rows(1, 2) }}
@@ -145,7 +145,7 @@
   </table>
   </div>
 
-  <h3>Claims in the last five years</h3>
+  <h3>Claims in the last {{ claims_years }} years</h3>
   {% if facts.claims %}
   <div class="scroll">
   <table>

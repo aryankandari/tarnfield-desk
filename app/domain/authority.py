@@ -1,10 +1,6 @@
 """Who may do what. Every action from the screens passes through here on the server."""
-from .checks import Facts
-from .config import PEOPLE, SENIOR_LIMIT, UNDERWRITER_LIMIT
-
-# Quoting when one of these guide rules isn't met is an exception, which must be referred whatever its size.
-# Rules 7 and 8 (claims, start date) only affect the suggestion.
-EXCEPTION_RULES = (1, 2, 3, 5, 6)
+from ..settings import PEOPLE, RULES
+from .facts import Facts
 
 
 class NotAllowed(Exception):
@@ -49,10 +45,10 @@ def why_no_quote(state: dict, facts: Facts) -> list[str]:
     blocks, total = [], facts.total()
     if total is None:
         blocks.append("There is no agreed total insured value.")
-    elif total > UNDERWRITER_LIMIT:
-        blocks.append(f"The total of ${total:,} is above an underwriter's ${UNDERWRITER_LIMIT:,} limit.")
+    elif total > RULES["limits"]["underwriter"]:
+        blocks.append(f"The total of ${total:,} is above an underwriter's ${RULES['limits']['underwriter']:,} limit.")
     for rule in state["review"]["rules"]:
-        if rule["rule"] in EXCEPTION_RULES and rule["result"] != "met":
+        if rule["rule"] in RULES["exceptions"]["rules"] and rule["result"] != "met":
             blocks.append(f"Rule {rule['rule']} ({rule['title'].lower()}) is {rule['result']}, so a quote would be an exception to the guide.")
     return blocks
 
@@ -60,5 +56,5 @@ def why_no_quote(state: dict, facts: Facts) -> list[str]:
 def higher_authority(facts: Facts) -> list[str]:
     """Who may decide a referral: a senior underwriter up to their limit, then the Chief Underwriting Officer."""
     total = facts.total()
-    role = "chief" if total is None or total > SENIOR_LIMIT else "senior"
+    role = "chief" if total is None or total > RULES["limits"]["senior"] else "senior"
     return [p["name"] for p in PEOPLE.values() if p["role"] == role]

@@ -1,5 +1,6 @@
 """The scorer has to notice mistakes, not only count successes."""
-from app import agents, files
+from app import agents
+from app.storage import files
 from evals import score
 from tests import fake_agents
 

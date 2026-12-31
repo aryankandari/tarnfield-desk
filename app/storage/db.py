@@ -6,7 +6,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool
 
-from .config import DATABASE_URL
+from ..settings import DATABASE_URL
 from .files import case_ids
 
 pool = ConnectionPool(DATABASE_URL, open=False, max_size=8,
