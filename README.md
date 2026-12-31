@@ -123,7 +123,7 @@ Postgres holds everything the app must remember. `app/storage/schema.sql` create
 
 ## Traces
 
-With a `LANGSMITH_API_KEY`, every run is traced to LangSmith: each step, prompt, answer, time and token count. Without one, nothing is sent. If LangSmith is down, the app carries on. A step that is waiting for a person can look like an error in a trace, because that is how LangGraph pauses.
+With a `LANGSMITH_API_KEY`, every run is traced to LangSmith: each step, prompt, answer, time and token count. Without one, nothing is sent. Set `LANGSMITH_ENDPOINT` to match the account's region. A tracing key, which can only send, is enough. If LangSmith is down, the app carries on. A step that is waiting for a person can look like an error in a trace, because that is how LangGraph pauses.
 
 Traces are for debugging and expire. The record is for audit and stays. Traces hold the text of broker files, so with real files set `LANGSMITH_HIDE_INPUTS=true` and `LANGSMITH_HIDE_OUTPUTS=true`.
 
