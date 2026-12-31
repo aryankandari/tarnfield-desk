@@ -5,7 +5,7 @@ import openai
 from langsmith.wrappers import wrap_openai
 from pydantic import ValidationError
 
-from ..domain import CallInfo
+from ..domain import CallInfo, leftovers
 from ..settings import MAX_MODEL_CALLS_PER_DAY, MODEL, MODEL_KEY, MODEL_URL, PROMPTS
 from ..storage import db
 
@@ -25,6 +25,9 @@ def ask(agent: str, prompt_name: str, content: str, shape):
         raise AgentProblem("No model key is set, so the agents can't run. Add MODEL_KEY to the settings.")
     if db.model_calls_today() >= MAX_MODEL_CALLS_PER_DAY:
         raise AgentProblem("Today's limit on agent runs has been reached. Finished submissions still open as usual.")
+    left = leftovers(content)
+    if left:
+        raise AgentProblem(f"These files may still hold {' and '.join(left)}, so nothing was sent to the model. Handle this submission by hand.")
     prompt, version = _prompt(prompt_name)
     # A free plan allows few tokens a minute. The client waits and retries when it is told to slow down.
     client = wrap_openai(openai.OpenAI(base_url=MODEL_URL, api_key=MODEL_KEY, timeout=120, max_retries=8))

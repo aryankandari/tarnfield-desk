@@ -121,11 +121,23 @@ Postgres holds everything the app must remember. `app/storage/schema.sql` create
 
 `tests/test_security.py` tries most of these. This is not a full security review. Before real use it would need real sign-in, a separate database user for the app, an outside test, and wrong-passcode counts that survive a restart.
 
+## Personal details
+
+Broker files can name people. `app/domain/pii.py` hides those details from the model:
+
+1. **Before a call,** emails, phone numbers, ID, tax, account and card numbers, birth dates, street addresses and names become placeholders, such as `[PERSON_1]`. It is plain code and runs on our own server.
+2. **A last check** looks for anything that still seems to be an email, phone or ID number. If it finds one, the call isn't made and the page says so.
+3. **After the call,** the real words are put back, and quotes are checked against the real files.
+
+The review agent also doesn't get the insured's or the broker's name, because no rule needs them. The real details stay in Postgres, which would run on the client's own systems. The record notes how many details were hidden, not what they were. Delmar's files hold a made-up name, email and phone, and a claimant, to show this.
+
+**What it can miss:** names are found after a sign-off, a label such as "Claimant" or a title such as "Ms", and then everywhere else in the same files. A name that appears only in the middle of a sentence can get through, and so can a person's name inside a company name. For real files, a dedicated tool such as Microsoft Presidio should be added, or the model run on the client's own servers.
+
 ## Traces
 
-With a `LANGSMITH_API_KEY`, every run is traced to LangSmith: each step, prompt, answer, time and token count. Without one, nothing is sent. Set `LANGSMITH_ENDPOINT` to match the account's region. A tracing key, which can only send, is enough. If LangSmith is down, the app carries on. A step that is waiting for a person can look like an error in a trace, because that is how LangGraph pauses.
+With a `LANGSMITH_API_KEY`, every run is traced to LangSmith: each step's name, time and result, and each model call's prompt, answer and token count. Without one, nothing is sent. Set `LANGSMITH_ENDPOINT` to match the account's region. A tracing key, which can only send, is enough. If LangSmith is down, the app carries on. A step that is waiting for a person can look like an error in a trace, because that is how LangGraph pauses.
 
-Traces are for debugging and expire. The record is for audit and stays. Traces hold the text of broker files, so with real files set `LANGSMITH_HIDE_INPUTS=true` and `LANGSMITH_HIDE_OUTPUTS=true`.
+Traces hold only what the model saw, with placeholders for personal details. Every other step sends its name, time and result, not its contents, and errors are sent without their message. Traces are for debugging and expire. The record is for audit and stays.
 
 ## What the client told us
 
@@ -173,6 +185,8 @@ One run of each of the six samples, on December 31, 2026:
 | Quotes suggested when they shouldn't be | 0 | 0 |
 | Time for all six samples | about 10 minutes | about 5 minutes |
 
+These runs were made before personal details were replaced with placeholders, which changed the reader's prompt and Delmar's files. They need repeating.
+
 Read these with care. An earlier run with GLM 5.3 got 42 of 133 facts right, mainly because our prompt didn't say how to number facts. We fixed that after seeing these same six samples, which we also wrote ourselves. So the scores show the design works on tidy files. They don't show how it would do on real broker files.
 
 GLM 5.3 once suggested quoting an $18.4 million file, above the underwriter's limit. The check caught it and the app showed "refer". We chose Nemotron because it did as well and is about six times smaller.
@@ -190,4 +204,4 @@ Full results: `evals/results-nemotron-3.5.md` and `evals/results-glm-5.3.md`. Th
 
 ## Data
 
-The text of broker files is sent to OpenRouter and on to the company hosting the model. [OpenRouter says](https://openrouter.ai/docs/guides/privacy/data-collection) it doesn't store prompts by default. We couldn't confirm what the free model's host keeps, so only made-up files should be used here. A real insurer would need a host with agreed terms, or its own server.
+The text of broker files, with personal details replaced, is sent to OpenRouter and on to the company hosting the model. [OpenRouter says](https://openrouter.ai/docs/guides/privacy/data-collection) it doesn't store prompts by default. We couldn't confirm what the free model's host keeps, so only made-up files should be used here. A real insurer would need a host with agreed terms, or its own server.

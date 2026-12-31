@@ -86,3 +86,4 @@ class CallInfo(BaseModel):
     prompt_version: str
     input_tokens: int = 0
     output_tokens: int = 0
+    hidden: dict[str, int] = {}   # how many personal details were hidden from the model, by kind

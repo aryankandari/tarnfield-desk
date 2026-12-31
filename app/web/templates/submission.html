@@ -293,7 +293,7 @@
         {% if line.data.reason %}<div>{{ line.data.reason }}</div>{% endif %}
         {% for c in line.data.changes or [] %}<div>{{ labels[c.fact] }}{% if c.item %} #{{ c.item }}{% endif %} set to {{ show(c.fact, c.value) }}, from {{ c.file }}{% if c.quote %} <q>{{ c.quote }}</q>{% endif %}</div>{% endfor %}
         <details><summary>What this rested on</summary>
-          {% if line.data.call %}<p>Model {{ line.data.call.model }}, prompt {{ line.data.call.prompt_version }}</p>{% endif %}
+          {% if line.data.call %}<p>Model {{ line.data.call.model }}, prompt {{ line.data.call.prompt_version }}</p>{% if line.data.call.hidden %}<p>Hidden from the model: {% for what, n in line.data.call.hidden.items() %}{{ n }} {{ what }}{{ "s" if n != 1 }}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}{% endif %}
           <p>Appetite guide {{ line.data.guide.version }}, fingerprint {{ line.data.guide.sha256[:12] }}</p>
           <ul>{% for f in line.data.files %}<li>{{ f.name }}, fingerprint {{ f.sha256[:12] }}</li>{% endfor %}</ul>
           {% if line.data.rejected %}<p>Set aside, because a check failed:</p><ul>{% for r in line.data.rejected %}<li>{{ labels[r.fact] }}: {{ r.value }}. {{ r.why }}</li>{% endfor %}</ul>{% endif %}

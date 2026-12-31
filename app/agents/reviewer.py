@@ -1,7 +1,7 @@
 """The review agent. It has no tools and never sees the broker's files."""
 from langsmith import traceable
 
-from ..domain import CallInfo, Facts, Review, defang, show
+from ..domain import CallInfo, Facts, Hider, Review, defang, show
 from ..settings import GUIDE_FILE, RULES
 from . import client
 
@@ -13,7 +13,10 @@ def review_submission(facts: Facts) -> tuple[Review, CallInfo]:
     It never sees the broker's files, so words planted in a covering note can't reach it as a letter would.
     It also isn't told the code's rule results, so the two can be compared.
     """
-    lines = [f"{key}: {defang(show(key.split('#')[0], facts.get(key)))}" for key in facts.mentions if facts.get(key)]
+    # No rule needs the insured's or the broker's name, so they aren't sent.
+    shown = {key: show(key.split("#")[0], facts.get(key)) for key in facts.mentions if facts.get(key) and key not in ("insured_name", "broker")}
+    hider = Hider(list(shown.values()))
+    lines = [f"{key}: {defang(hider.hide(value))}" for key, value in shown.items()]
     paid = facts.recent_claims() or []
     figures = [
         f"Insured values added up: ${facts.locations_sum():,}",
@@ -22,4 +25,5 @@ def review_submission(facts: Facts) -> tuple[Review, CallInfo]:
     ]
     content = (f"<guide>\n{GUIDE_FILE.read_text()}\n</guide>\n\n<facts>\n" + "\n".join(lines) +
                "\n</facts>\n\n<figures>\n" + "\n".join(figures) + "\n</figures>")
-    return client.ask("Review agent", "review", content, Review)
+    answer, call = client.ask("Review agent", "review", content, Review)
+    return Review(**hider.restore(answer.model_dump())), call.model_copy(update={"hidden": hider.counts()})

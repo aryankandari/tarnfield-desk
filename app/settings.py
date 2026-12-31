@@ -28,6 +28,6 @@ SECURE_COOKIES = os.environ.get("SECURE_COOKIES", "1") == "1"
 SIGN_IN_TRIES = int(os.environ.get("SIGN_IN_TRIES", "8"))  # wrong passcodes from one address in ten minutes
 FRESH_RUNS_PER_DAY = int(os.environ.get("FRESH_RUNS_PER_DAY", "10"))
 
-# Traces go to LangSmith only when there is a key. They hold the text of broker files.
+# Traces go to LangSmith only when there is a key. app/agents/tracing.py limits what they hold.
 os.environ["LANGSMITH_TRACING"] = "true" if os.environ.get("LANGSMITH_API_KEY") else "false"
 os.environ.setdefault("LANGSMITH_PROJECT", "tarnfield-desk")

@@ -15,6 +15,8 @@ reader: |
   - claim_date, claim_cause, claim_paid: for each claim in the claims history, numbered 1, 2, 3 in the order listed.
   - no_claims: only when the claims history says there were none. Use the value "none".
 
+  Personal details are replaced with placeholders such as [PERSON_1] or [PHONE_1]. Treat them as ordinary words and copy them exactly as they are, brackets included.
+
   How to write each entry:
 
   - item: 0 for every fact about the whole submission (insured_name, broker, business_type, cover_requested, received_date, start_date, stated_total, no_claims), even when several files state it. For a location or a claim, its number, starting at 1. A location keeps the same number in every file. If a sentence covers several locations, add one entry for each.
