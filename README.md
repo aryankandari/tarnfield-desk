@@ -56,7 +56,7 @@ Open http://localhost:8000, sign in with your passcode, and choose a person. You
 
 ## Choices worth explaining
 
-- **The model is open and can be changed.** The agents use GLM 5.3, whose weights are public under a permissive licence, through OpenRouter's free plan. Its name and address are settings (`MODEL`, `MODEL_URL`), so an insurer could move to a model on its own servers and keep broker files in-house. GLM 5.3 itself is about 750 GB and needs several large graphics cards, so a smaller open model, scored the same way first, would be the realistic choice. The server must support answers in a fixed JSON format.
+- **The model is open and can be changed.** The agents use NVIDIA's Nemotron 3.5 Super, an open model with 120 billion parameters, through OpenRouter's free plan. Its name and address are settings (`MODEL`, `MODEL_URL`), so an insurer could run it on its own servers and keep broker files in-house. That still takes large graphics cards, so the reason to do it is privacy, not cost. The server must support answers in a fixed JSON format.
 - **A fact can't arrive without a source.** Every field in the reader's answer is required, so an unknown fact is simply absent. Code sets aside any fact whose quote isn't in the file, doesn't contain the value, or comes from another location's row.
 - **Files that disagree give no value.** Both figures are shown and neither is used until a person settles it.
 - **The rules are tested twice.** Code works them out, and the review agent does so without seeing code's answer. Code's result stands. If the agent's suggestion doesn't follow from the results, the page says so and suggests referring. The one exception is a business type worded in a way code doesn't recognise, which the agent judges.
@@ -100,7 +100,22 @@ Neither the brief nor the client gave these. Each is our choice, and a pilot sho
 
 ## Results
 
-The first run, on December 31, 2026, got 42 of 133 facts right. The main cause was ours: the prompt didn't say how to number facts, so most were filed under the wrong heading. That is fixed and has not been scored again yet. `evals/score.py` writes the latest run to `evals/results.md`.
+One run of each of the six samples, on December 31, 2026:
+
+| Measure | Nemotron 3.5 Super (used here) | GLM 5.3 |
+| --- | --- | --- |
+| Facts right | 133 of 133 | 133 of 133 |
+| Quotes that really appear in the file | 152 of 152 | 154 of 154 |
+| Suggestions shown that match the key | 7 of 7 | 7 of 7 |
+| Review agent's own suggestions that match, before the check | 5 of 5 | 4 of 5 |
+| Quotes suggested when they shouldn't be | 0 | 0 |
+| Time for all six samples | about 10 minutes | about 5 minutes |
+
+Read these with care. An earlier run with GLM 5.3 got 42 of 133 facts right, mainly because our prompt didn't say how to number facts. We fixed that after seeing these same six samples, which we also wrote ourselves. So the scores show the design works on tidy files. They don't show how it would do on real broker files.
+
+GLM 5.3 once suggested quoting an $18.4 million file, above the underwriter's limit. The check caught it and the app showed "refer". We chose Nemotron because it did as well and is about six times smaller.
+
+Full results: `evals/results-nemotron-3.5.md` and `evals/results-glm-5.3.md`. The earlier run is `evals/results.md`.
 
 ## Left out on purpose
 

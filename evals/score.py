@@ -132,12 +132,14 @@ def report(results: list[dict], runs: int) -> str:
 if __name__ == "__main__":
     options = argparse.ArgumentParser()
     options.add_argument("--runs", type=int, default=3)
-    runs = options.parse_args().runs
+    options.add_argument("--out", default="results", help="name of the results files, to compare models")
+    chosen = options.parse_args()
+    runs = chosen.runs
     db.set_up()
     # One at a time, because the free plan allows few tokens a minute.
     results = [r for case_id in files.case_ids() for _ in range(runs) for r in one_run(case_id)]
     db.pool.close()
     text = report(results, runs)
-    (HERE / "results.md").write_text(text)
-    (HERE / "results.json").write_text(json.dumps(results, indent=1))
+    (HERE / f"{chosen.out}.md").write_text(text)
+    (HERE / f"{chosen.out}.json").write_text(json.dumps(results, indent=1))
     print(text)
