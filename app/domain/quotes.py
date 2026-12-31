@@ -2,12 +2,13 @@
 import re
 from datetime import date
 
+from .guardrails import defang
 from .models import Document, Fact, ReadFact
 from .values import DATES, MONEY, PER_CLAIM, PER_LOCATION, parse
 
 
 def _flat(text: str) -> str:
-    return " ".join(text.split()).casefold()
+    return " ".join(defang(text).split()).casefold()
 
 
 def find_quote(documents: list[Document], file: str, where: str, quote: str) -> str | None:

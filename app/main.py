@@ -9,7 +9,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from .settings import PASSCODE, SECURE_COOKIES, SESSION_SECRET
 from .storage import db
-from .web import actions, pages, sign_in
+from .web import actions, pages, security, sign_in
 from .web.common import HERE, SignInNeeded, templates
 from .workflow import flow
 
@@ -26,7 +26,9 @@ async def lifespan(_):
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
-app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, same_site="lax", https_only=SECURE_COOKIES)
+app.add_middleware(SessionMiddleware, secret_key=SESSION_SECRET, same_site="lax", https_only=SECURE_COOKIES,
+                   max_age=12 * 3600)
+app.middleware("http")(security.protect)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 for part in (sign_in, pages, actions):
     app.include_router(part.router)

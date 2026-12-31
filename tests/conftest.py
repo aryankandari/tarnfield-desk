@@ -5,7 +5,7 @@ import psycopg
 import pytest
 
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", "postgresql://localhost/tarnfield_test")
-os.environ.update(DEMO_PASSCODE="test", SESSION_SECRET="test-only", SECURE_COOKIES="0")
+os.environ.update(DEMO_PASSCODE="test", SESSION_SECRET="test-only", SECURE_COOKIES="0", MODEL_KEY="", LANGSMITH_API_KEY="", FRESH_RUNS_PER_DAY="1000")
 
 from fastapi.testclient import TestClient  # noqa: E402
 

@@ -14,7 +14,7 @@
   <form class="switch" method="post" action="/switch">
     <input type="hidden" name="next" value="{{ request.url.path }}">
     <label for="who">Signed in as</label>
-    <select id="who" name="person" onchange="this.form.submit()">
+    <select id="who" name="person" data-submit-on-change>
       {% for id, p in people.items() %}
       <option value="{{ id }}" {{ "selected" if p.name == person.name }}>{{ p.name }}, {{ p.title|lower }}</option>
       {% endfor %}
@@ -25,6 +25,6 @@
 </header>
 <main>{% block main %}{% endblock %}</main>
 <footer>Made-up submissions for a demonstration. Tarnfield is a fictional insurer.</footer>
-{% block script %}{% endblock %}
+<script src="/static/app.js"></script>
 </body>
 </html>

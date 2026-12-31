@@ -9,7 +9,7 @@ class NotAllowed(Exception):
 
 def check_assistant(person: dict):
     if person["role"] != "assistant":
-        raise NotAllowed("Only an underwriting assistant can check or change the facts.")
+        raise NotAllowed("Only an underwriting assistant can do this.")
 
 
 def check_decision(person: dict, status: str, state: dict, facts: Facts, choice: str, reason: str, refer_to: str):

@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path
 
 import openai
+from langsmith.wrappers import wrap_openai
 from pydantic import ValidationError
 
 from ..domain import CallInfo
@@ -29,7 +30,7 @@ def ask(agent: str, prompt_name: str, content: str, shape):
         raise AgentProblem("Today's limit on agent runs has been reached. Finished submissions still open as usual.")
     prompt, version = _prompt(prompt_name)
     # A free plan allows few tokens a minute. The client waits and retries when it is told to slow down.
-    client = openai.OpenAI(base_url=MODEL_URL, api_key=MODEL_KEY, timeout=120, max_retries=8)
+    client = wrap_openai(openai.OpenAI(base_url=MODEL_URL, api_key=MODEL_KEY, timeout=120, max_retries=8))
     try:
         response = client.chat.completions.create(
             model=MODEL, max_completion_tokens=16000, reasoning_effort="medium",

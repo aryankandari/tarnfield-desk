@@ -39,14 +39,14 @@
 {% if row.status == "new" %}
 <section>
   <p>The broker's files have arrived. The reader agent will list the facts in them, each with its source.</p>
-  <form method="post" action="/submissions/{{ row.id }}/read"><button class="main">Read the files</button></form>
+  {% if person.role == "assistant" %}<form method="post" action="/submissions/{{ row.id }}/read"><button class="main">Read the files</button></form>{% else %}<p class="hint">An underwriting assistant starts this.</p>{% endif %}
 </section>
 {% elif row.status == "working" %}
-<section role="status"><p>{{ "The review agent is testing the guide's rules." if facts else "The reader agent is going through the files." }} This page updates when it's done.</p></section>
+<section role="status" data-poll="/submissions/{{ row.id }}/status"><p>{{ "The review agent is testing the guide's rules." if facts else "The reader agent is going through the files." }} This page updates when it's done.</p></section>
 {% elif row.status == "failed" %}
 <section>
   <p class="problem">{{ row.error }}</p>
-  <form method="post" action="/submissions/{{ row.id }}/read"><button class="main">Try again</button></form>
+  {% if person.role == "assistant" %}<form method="post" action="/submissions/{{ row.id }}/read"><button class="main">Try again</button></form>{% else %}<p class="hint">An underwriting assistant starts this.</p>{% endif %}
 </section>
 {% endif %}
 
@@ -308,7 +308,7 @@
 </section>
 {% endif %}
 
-{% if row.status not in ("new", "working", "failed") %}
+{% if row.status not in ("new", "working", "failed") and person.role == "assistant" %}
 <section class="quiet">
   <form method="post" action="/submissions/{{ row.id }}/again"><button>Start a fresh run of these files</button> <span class="hint">The current run and its record stay.</span></form>
 </section>
@@ -316,33 +316,4 @@
 {% if runs|length > 1 %}
 <p class="hint">Runs of these files: {% for r in runs %}{% if r.id == row.id %}<b>{{ r.created_at|nice_time }}</b>{% else %}<a href="/submissions/{{ r.id }}">{{ r.created_at|nice_time }}</a>{% endif %}{{ ", " if not loop.last }}{% endfor %}</p>
 {% endif %}
-{% endblock %}
-
-{% block script %}
-<script>
-  document.querySelectorAll("[data-copy]").forEach(function (button) {
-    button.addEventListener("click", async function () {
-      const label = button.textContent;
-      try { await navigator.clipboard.writeText(document.getElementById(button.dataset.copy).value); button.textContent = "Copied"; }
-      catch (e) { button.textContent = "Couldn't copy"; }
-      setTimeout(function () { button.textContent = label; }, 1500);
-    });
-  });
-  document.querySelectorAll("[data-add-claim]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      const rows = button.form.querySelectorAll(".claim"), last = rows[rows.length - 1], added = last.cloneNode(true);
-      added.querySelectorAll("input").forEach(function (input) {
-        input.value = "";
-        input.name = input.name.replace(/\d+$/, function (n) { return Number(n) + 1; });
-      });
-      last.after(added);
-    });
-  });
-  {% if row.status == "working" %}
-  setInterval(async function () {
-    const answer = await fetch("/submissions/{{ row.id }}/status");
-    if (answer.ok && (await answer.json()).status !== "working") location.reload();
-  }, 2000);
-  {% endif %}
-</script>
 {% endblock %}

@@ -2,6 +2,7 @@
 from .authority import NotAllowed, check_assistant, check_decision, higher_authority, why_no_quote
 from .email import broker_email
 from .facts import Facts, find_gaps
+from .guardrails import defang, find_planted
 from .models import CallInfo, Document, Fact, FlaggedText, ReadFact, Reading, Review, RuleOpinion
 from .quotes import find_quote, quote_supports, verify
 from .rules import apply_rules, combine, suggest

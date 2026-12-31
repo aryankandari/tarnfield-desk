@@ -52,6 +52,12 @@ def latest_submissions() -> list[dict]:
     return _all("SELECT DISTINCT ON (case_id) * FROM submissions ORDER BY case_id, created_at DESC")
 
 
+def fresh_runs_today() -> int:
+    """Runs started today for a sample that already had one."""
+    return _all("SELECT count(*) AS n FROM submissions s WHERE created_at > now() - interval '1 day' AND EXISTS "
+                "(SELECT 1 FROM submissions e WHERE e.case_id = s.case_id AND e.created_at < s.created_at)")[0]["n"]
+
+
 def runs_of(case_id: str) -> list[dict]:
     return _all("SELECT * FROM submissions WHERE case_id = %s ORDER BY created_at DESC", case_id)
 

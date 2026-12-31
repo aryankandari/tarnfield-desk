@@ -24,6 +24,8 @@ def parse(fact: str, text: str) -> str:
     text = " ".join(str(text).split())
     if not text:
         raise ValueError(f"{LABELS[fact]} is empty.")
+    if len(text) > 200:
+        raise ValueError(f"{LABELS[fact]} is too long. Keep it under 200 characters.")
     if fact in DATES:
         for pattern in ("%Y-%m-%d", "%B %d, %Y", "%b %d, %Y", "%m/%d/%Y"):
             try:

@@ -42,28 +42,90 @@ Open http://localhost:8000, sign in with your passcode, and choose a person. You
 
 ## Where things are
 
-| File | What it holds |
+| Folder | What it holds |
 | --- | --- |
-| `app/files.py` | Opens a sample's files as labelled pages and cells |
-| `app/prompts/`, `app/agents.py` | The two agents, one model call each |
-| `app/checks.py` | Quote checks, gaps, the eight rules, the suggestion order |
-| `app/flow.py` | The path from files to decision, with two stops for a person (LangGraph) |
-| `app/authority.py` | Who may do what |
-| `app/schema.sql`, `app/db.py` | Submissions and the record (Postgres) |
-| `app/main.py`, `app/templates/` | Pages and buttons |
+| `config/` | What the client can change without code: `rules.toml` (limits, states, business types, claims, dates), `people.toml`, and the guide the review agent reads |
+| `app/agents/` | The model call, the reader agent, the review agent and their prompts |
+| `app/domain/` | Facts, quote checks, the eight rules, authority, guardrails and the broker email. It uses no web, database or model |
+| `app/workflow/` | The path from files to decision, with its stops for a person (LangGraph) |
+| `app/storage/` | Postgres, the record and the broker files |
+| `app/web/` | Sign-in, pages, buttons and request protections |
+| `app/main.py`, `app/settings.py` | Starts the app, and reads its settings |
 | `evals/` | The answer key and the scorer |
 | `docs/` | The architecture diagram |
+
+It is one service on purpose. The parts are separate enough to split later, but two agents and a few hundred calls don't need several deployments.
+
+**To change a rule,** edit `config/rules.toml` and the same number in `config/appetite-guide.md`. A test fails if they disagree. **To change the model,** set `MODEL`, `MODEL_URL` and `MODEL_KEY`.
+
+## Database
+
+Postgres holds everything the app must remember. `app/storage/schema.sql` creates the first three tables when the app starts.
+
+**`submissions`**: one row for each run of a sample.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `id` | text, primary key | Short random id, also used in the page address |
+| `case_id` | text | Which sample, such as `01-delmar-print-works` |
+| `status` | text | new, working, needs checking, waiting on broker, ready to decide, referred, decided or failed |
+| `error` | text | What to tell the person if a run failed |
+| `created_at` | timestamptz | When the run was added |
+
+**`record`**: the audit history. Lines are added and never changed.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `id` | bigint, primary key | Order of the lines |
+| `event_id` | text, unique | Stops a repeated step from adding its line twice |
+| `submission_id` | text, refers to `submissions.id` | Which run |
+| `at` | timestamptz | When |
+| `actor`, `role` | text | Which person or agent, and their role |
+| `action` | text | Such as "Confirmed the facts" or "Decided: refer" |
+| `data` | jsonb | Everything as it stood then: file fingerprints, facts with sources, gaps, rule results and guide version. Where they apply, also the model and prompt version, the suggestion, the decision and the reason |
+
+**`model_calls`**: one row for each call to the model, for the daily limit.
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `id` | bigint, primary key | |
+| `at` | timestamptz | When |
+| `agent`, `model` | text | Which agent and which model |
+| `input_tokens`, `output_tokens` | int | Size of the call. 0 when it failed and the size isn't known |
+
+**LangGraph's tables**: `checkpoints`, `checkpoint_blobs`, `checkpoint_writes` and `checkpoint_migrations`. LangGraph creates them and saves each paused run there. Their `thread_id` is the submission's `id`. The current facts live here, and the record keeps its own copy at every step.
 
 ## Choices worth explaining
 
 - **The model is open and can be changed.** The agents use NVIDIA's Nemotron 3.5 Super, an open model with 120 billion parameters, through OpenRouter's free plan. Its name and address are settings (`MODEL`, `MODEL_URL`), so an insurer could run it on its own servers and keep broker files in-house. That still takes large graphics cards, so the reason to do it is privacy, not cost. The server must support answers in a fixed JSON format.
 - **A fact can't arrive without a source.** Every field in the reader's answer is required, so an unknown fact is simply absent. Code sets aside any fact whose quote isn't in the file, doesn't contain the value, or comes from another location's row.
 - **Files that disagree give no value.** Both figures are shown and neither is used until a person settles it.
-- **The rules are tested twice.** Code works them out, and the review agent does so without seeing code's answer. Code's result stands. If the agent's suggestion doesn't follow from the results, the page says so and suggests referring. The one exception is a business type worded in a way code doesn't recognise, which the agent judges.
+- **The rules are tested twice.** Code works them out, and the review agent does so without seeing code's answer. Code's result always stands. If the agent's suggestion doesn't follow from the results, the page says so and suggests referring. A business type worded in a way the config doesn't list is unclear, so the file is referred. The agent can't wave it through, because those words come from the broker.
 - **Text planted in a file has little to act on.** The reader has no tools and returns only facts and flagged words. The review agent never sees the broker's files, only the confirmed facts.
 - **The agents can't decide or send.** Decisions are accepted only from a signed-in person with the right role, on the server.
 - **The broker email is written by code, not a model,** so no open item is left out. The app never sends it.
 - **The record can only grow.** The app's database user gives up the right to change or delete lines, and a trigger refuses it too. Someone who owns the database could remove both, so a real deployment should give the app a separate user.
+
+## Guardrails and security
+
+| Risk | What the app does |
+| --- | --- |
+| Words planted in a file to steer an agent | The reader flags them and code looks for them separately. The agents have no tools, code's rules stand and a person decides |
+| A file posing as another file | Angle brackets are swapped before the reader sees the text, and every quote is checked against the named file |
+| An invented fact | Set aside unless its exact words are in the file |
+| Guessing the passcode | Eight wrong tries from one address, then a ten-minute wait |
+| Doing something outside your role | Checked on the server for every button |
+| Running up a bill | Daily limits on model calls and on fresh runs. Only assistants can start runs |
+| Another site pressing the buttons, or scripts typed into a form | Requests from other sites are refused. Pages run only the app's own script, and typed text is shown as text |
+| Changing the history | The database refuses changes to the record |
+
+`tests/test_security.py` tries most of these. This is not a full security review. Before real use it would need real sign-in, a separate database user for the app, an outside test, and wrong-passcode counts that survive a restart.
+
+## Traces
+
+With a `LANGSMITH_API_KEY`, every run is traced to LangSmith: each step, prompt, answer, time and token count. Without one, nothing is sent. If LangSmith is down, the app carries on. A step that is waiting for a person can look like an error in a trace, because that is how LangGraph pauses.
+
+Traces are for debugging and expire. The record is for audit and stays. Traces hold the text of broker files, so with real files set `LANGSMITH_HIDE_INPUTS=true` and `LANGSMITH_HIDE_OUTPUTS=true`.
 
 ## What the client told us
 
@@ -85,7 +147,7 @@ Neither the brief nor the client gave these. Each is our choice, and a pilot sho
 
 | Question | What we assumed | What the app does |
 | --- | --- | --- |
-| What does the appetite guide say? | Every rule and number in `guide/appetite-guide.md`, apart from the limits and the rule on exceptions above | Tests eight rules |
+| What does the appetite guide say? | Every rule and number in `config/appetite-guide.md`, apart from the limits and the rule on exceptions above | Tests eight rules |
 | Do the limits cover declining? | No, only quoting | An underwriter may decline at any size |
 | What counts as an exception? | Quoting when the business, state, minimum size, sprinkler or year built rule isn't met (rules 1, 2, 3, 5 and 6) | Blocks the underwriter's quote |
 | Is a file outside the guide declined or referred? | Usually declined | Suggests declining when rule 1, 2, 3 or 5 isn't met, and referring for rule 6. The underwriter chooses |

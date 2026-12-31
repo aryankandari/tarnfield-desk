@@ -6,11 +6,19 @@ from fastapi import APIRouter, Form, Request
 
 from .. import domain
 from ..domain import Fact
+from ..settings import FRESH_RUNS_PER_DAY
 from ..storage import db
 from ..workflow import flow
 from .common import back, find, signed_in
 
 router = APIRouter()
+
+
+def short(text: str, what: str, most: int) -> str:
+    """The text without spaces around it, or an error a person can act on when it is too long."""
+    if len(text.strip()) > most:
+        raise ValueError(f"{what} is too long. Keep it under {most:,} characters.")
+    return text.strip()
 
 
 def in_background(work, *args):
@@ -20,8 +28,12 @@ def in_background(work, *args):
 @router.post("/submissions/{submission_id}/read")
 def read_files(request: Request, submission_id: str):
     """Starts the agents, or tries again after a failure."""
-    signed_in(request)
+    person = signed_in(request)
     find(submission_id)
+    try:
+        domain.check_assistant(person)
+    except domain.NotAllowed as problem:
+        return back(request, submission_id, str(problem))
     if db.claim(submission_id, ("new", "failed")):
         in_background(flow.start, submission_id)
     return back(request, submission_id)
@@ -30,8 +42,14 @@ def read_files(request: Request, submission_id: str):
 @router.post("/submissions/{submission_id}/again")
 def run_again(request: Request, submission_id: str):
     """A fresh run of the same files. The earlier run and its record stay."""
-    signed_in(request)
-    new_id = db.add_submission(find(submission_id)["case_id"])
+    person, row = signed_in(request), find(submission_id)
+    try:
+        domain.check_assistant(person)
+        if db.fresh_runs_today() >= FRESH_RUNS_PER_DAY:
+            raise domain.NotAllowed("Today's limit on fresh runs has been reached.")
+    except domain.NotAllowed as problem:
+        return back(request, submission_id, str(problem))
+    new_id = db.add_submission(row["case_id"])
     db.claim(new_id, ("new",))
     in_background(flow.start, new_id)
     return back(request, new_id)
@@ -41,12 +59,13 @@ def run_again(request: Request, submission_id: str):
 async def change_facts(request: Request, submission_id: str):
     person, row, form = signed_in(request), find(submission_id), await request.form()
     facts = flow.facts_of(flow.state_of(submission_id))
-    source, quote = str(form.get("source", "")).strip(), str(form.get("quote", "")).strip()
     typed = {k[6:]: str(v).strip() for k, v in form.items() if k.startswith("value:") and str(v).strip()}
     if form.get("key") and str(form.get("new_value", "")).strip():
         typed[str(form["key"])] = str(form["new_value"]).strip()
     try:
         domain.check_assistant(person)
+        source = short(str(form.get("source", "")), "Where it came from", 200)
+        quote = short(str(form.get("quote", "")), "The quote", 500)
         if not typed:
             raise ValueError("Type at least one value.")
         if "no_claims" in typed and any(k.startswith("claim_") for k in typed):
@@ -70,7 +89,8 @@ def ask_broker(request: Request, submission_id: str, email: str = Form("")):
     person, row = signed_in(request), find(submission_id)
     try:
         domain.check_assistant(person)
-    except domain.NotAllowed as problem:
+        email = short(email, "The email", 5000)
+    except (ValueError, domain.NotAllowed) as problem:
         return back(request, submission_id, str(problem))
     return act(request, row, person, ("needs checking",), {"action": "ask", "email": email})
 
@@ -93,11 +113,12 @@ def decide(request: Request, submission_id: str, choice: str = Form(""), reason:
     if row["status"] not in ("ready to decide", "referred", "decided"):
         return back(request, submission_id, "This submission isn't ready for a decision.")
     try:
+        reason = short(reason, "The reason", 2000)
         domain.check_decision(person, row["status"], state, flow.facts_of(state), choice, reason, refer_to)
-    except domain.NotAllowed as problem:
+    except (ValueError, domain.NotAllowed) as problem:
         return back(request, submission_id, str(problem))
     action = "return" if choice == "return" else "decide"
-    return act(request, row, person, (row["status"],), {"action": action, "choice": choice, "reason": reason.strip(),
+    return act(request, row, person, (row["status"],), {"action": action, "choice": choice, "reason": reason,
                                                         "refer_to": refer_to if choice == "refer" else ""})
 
 

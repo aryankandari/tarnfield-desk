@@ -19,7 +19,8 @@ def apply_rules(facts: Facts) -> list[dict]:
     each = lambda name: [f"{name}#{n}" for n in facts.locations]
     values = lambda name: [facts.get(key) for key in each(name)]
 
-    # Code only recognises the guide's own wording. Any other wording is left for the review agent.
+    # Only the wordings in the config are recognised. Anything else is unclear, which leads to a referral,
+    # because the words come from a broker's file and could be written to sway the review agent.
     business = facts.get("business_type")
     known = business and business.casefold().rstrip("s") in [b.rstrip("s") for b in RULES["business"]["types"]]
     add(1, True if known else None, business or "Not found", ["business_type"])
@@ -77,7 +78,7 @@ def suggest(rules: list[dict], gaps: list[dict]) -> str:
 def combine(rules: list[dict], review: dict) -> dict:
     """Puts the review agent's opinion beside the code's results.
 
-    Code's answer stands wherever code has one. If the agent's suggestion doesn't follow from
+    Code's answer always stands. If the agent's suggestion doesn't follow from
     the results, the app doesn't pass it on. It suggests referring and shows the disagreement.
     """
     opinions = {o["rule"]: o for o in review["rules"]}
@@ -87,8 +88,6 @@ def combine(rules: list[dict], review: dict) -> dict:
         result = rule["result"]
         if opinion is None:
             differences.append(f"The review agent gave no answer on rule {rule['rule']}.")
-        elif rule["rule"] == 1 and result == "unclear":
-            result = opinion["result"]
         elif opinion["result"] != result:
             differences.append(f"Rule {rule['rule']}: the check says {result}, the review agent says {opinion['result']}.")
         final.append({**rule, "result": result, "reason": opinion["reason"] if opinion else ""})

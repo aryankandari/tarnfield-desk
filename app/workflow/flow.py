@@ -15,7 +15,7 @@ from langgraph.graph import START, StateGraph
 from langgraph.types import Command, interrupt
 
 from .. import agents
-from ..domain import Fact, Facts, apply_rules, combine, find_gaps, verify
+from ..domain import Fact, Facts, apply_rules, combine, find_gaps, find_planted, verify
 from ..settings import GUIDE_FILE, RULES
 from ..storage import db
 from ..storage.files import broker_files, reply_files
@@ -58,10 +58,11 @@ def read(state: State):
     documents = broker_files(state["case_id"])
     reading, call = agents.read_submission(documents)
     facts, rejected = verify(reading.facts, documents)
+    flagged = reading.flagged_text + find_planted(documents, reading.flagged_text)
     return {
         "files": [{"name": d.name, "sha256": d.sha256} for d in documents],
         "facts": [f.model_dump() for f in facts], "rejected": rejected,
-        "flagged": [f.model_dump() for f in reading.flagged_text],
+        "flagged": [f.model_dump() for f in flagged],
         "call": {**call.model_dump(), "event_id": uuid.uuid4().hex},
         "asked_broker": False, "review": None, "referred_to": None, "decision": None,
     }
@@ -179,7 +180,7 @@ def set_up():
 
 
 def _config(submission_id: str):
-    return {"configurable": {"thread_id": submission_id}}
+    return {"configurable": {"thread_id": submission_id}, "run_name": "Submission", "metadata": {"submission_id": submission_id}}
 
 
 def state_of(submission_id: str) -> State:
