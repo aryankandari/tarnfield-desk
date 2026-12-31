@@ -11,6 +11,16 @@ A desk where agents turn a broker's email into a checked file, an underwriter de
 5. **An underwriter** decides and writes the reason. They can quote up to $10,000,000 when the guide's business, state, size and building rules are met. Otherwise the server accepts only a referral or a decline. A senior underwriter decides referrals up to $50,000,000, and the Chief Underwriting Officer decides above that.
 6. **The record** gains a line at every step.
 
+## Architecture
+
+![Flow diagram. The reader agent lists facts from the broker's files, plain code checks them and tests eight rules, and an assistant confirms them. The review agent then suggests, code compares that with its own results, and an underwriter quotes, declines or refers to a higher authority. Every step by an agent or a person adds a line to the record.](docs/architecture.png)
+
+- **Agents** read and suggest. Each makes one model call and has no tools, so it can't decide, send or save anything.
+- **Plain code** does everything that must come out the same each time: checking quotes, finding gaps, testing rules and enforcing who may decide.
+- **People** act at steps 3, 6 and 7. LangGraph saves the run in Postgres and waits for them, so a restart loses nothing.
+
+The same picture is in `docs/architecture.svg`, which can be edited.
+
 ## Run it on your machine
 
 You need Python 3.12 or later, Postgres and a model key. A free one from openrouter.ai is enough.
@@ -42,6 +52,7 @@ Open http://localhost:8000, sign in with your passcode, and choose a person. You
 | `app/schema.sql`, `app/db.py` | Submissions and the record (Postgres) |
 | `app/main.py`, `app/templates/` | Pages and buttons |
 | `evals/` | The answer key and the scorer |
+| `docs/` | The architecture diagram |
 
 ## Choices worth explaining
 
