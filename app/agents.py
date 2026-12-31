@@ -31,10 +31,10 @@ def _ask(agent: str, prompt_name: str, content: str, shape):
         raise AgentProblem("Today's limit on agent runs has been reached. Finished submissions still open as usual.")
     prompt, version = _prompt(prompt_name)
     # A free plan allows few tokens a minute. The client waits and retries when it is told to slow down.
-    client = openai.OpenAI(base_url=MODEL_URL, api_key=MODEL_KEY, timeout=120, max_retries=5)
+    client = openai.OpenAI(base_url=MODEL_URL, api_key=MODEL_KEY, timeout=120, max_retries=8)
     try:
         response = client.chat.completions.create(
-            model=MODEL, max_completion_tokens=6000, reasoning_effort="medium",
+            model=MODEL, max_completion_tokens=16000, reasoning_effort="medium",
             messages=[{"role": "system", "content": prompt}, {"role": "user", "content": content}],
             response_format={"type": "json_schema", "json_schema": {
                 "name": shape.__name__, "strict": True, "schema": shape.model_json_schema()}},
@@ -50,6 +50,9 @@ def _ask(agent: str, prompt_name: str, content: str, shape):
         raise AgentProblem("The model provider took too long. Try again.")
     except openai.APIConnectionError:
         raise AgentProblem("The model provider couldn't be reached. Try again.")
+    if not response.choices or not response.usage:  # OpenRouter can report a host's failure this way
+        db.count_model_call(agent, MODEL, 0, 0)
+        raise AgentProblem("The model provider returned no answer. Try again.")
     used = response.usage
     db.count_model_call(agent, response.model, used.prompt_tokens, used.completion_tokens)
     try:

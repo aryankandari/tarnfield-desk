@@ -38,7 +38,7 @@ def run_agents(case_id: str) -> dict:
     kept, rejected = checks.verify(reading.facts, documents)
     facts = checks.Facts(kept)
     gaps = checks.find_gaps(facts, rejected)
-    out = {"facts": facts, "read": len(reading.facts), "rejected": rejected, "gaps": gaps, "model": call.model,
+    out = {"facts": facts, "read": len(reading.facts), "reading": reading.model_dump()["facts"], "rejected": rejected, "gaps": gaps, "model": call.model,
            "prompts": [call.prompt_version], "flagged": [f.quote for f in reading.flagged_text], "rules": checks.apply_rules(facts)}
     return out | review(facts, out) if not gaps else out | {"suggestion": "ask_broker", "agent_suggestion": None, "differences": []}
 
@@ -72,7 +72,7 @@ def compare(case: dict, out: dict) -> dict:
         "flag_right": case["flag_text"] in flagged if case["flag_text"] else not out["flagged"],
         "rules_right": {str(r["rule"]): r["result"] for r in out["rules"]} == case["rules"],
         "wanted": case["suggestion"], "suggestion": out["suggestion"], "agent_suggestion": out["agent_suggestion"],
-        "differences": out["differences"], "model": out["model"], "prompts": out["prompts"],
+        "differences": out["differences"], "reading": out["reading"], "model": out["model"], "prompts": out["prompts"],
     }
     return result
 

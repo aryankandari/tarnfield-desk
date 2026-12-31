@@ -85,14 +85,16 @@ def _flat(text: str) -> str:
 
 
 def find_quote(documents: list[Document], file: str, where: str, quote: str) -> str | None:
-    """The label of the piece that holds the quote, or None. Tries the piece the agent named first."""
+    """The label of the piece that holds the quote, or None if it isn't there or could be in several."""
     document = next((d for d in documents if d.name == file), None)
     if document is None or not quote.strip():
         return None
-    for label in [where, *document.pieces]:
-        if label in document.pieces and _flat(quote) in _flat(document.pieces[label]):
-            return label
-    return None
+    holds = [label for label, text in document.pieces.items() if _flat(quote) in _flat(text)]
+    named = where.strip().strip("[]")
+    if named in holds:
+        return named
+    # The named piece is wrong. Use another only if there is no doubt which one: "Yes" is in many cells.
+    return holds[0] if len(holds) == 1 else None
 
 
 def quote_supports(fact: str, value: str, quote: str) -> bool:
@@ -120,7 +122,7 @@ def verify(read: list[ReadFact], documents: list[Document]) -> tuple[list[Fact],
     for found in read:
         label = find_quote(documents, found.file, found.where, found.quote)
         if label is None:
-            reject(found, "The quoted words are not in the file.")
+            reject(found, "The quoted words are not in the file, or not where the reader said.")
             continue
         try:
             value = parse(found.fact, found.value)
@@ -130,7 +132,9 @@ def verify(read: list[ReadFact], documents: list[Document]) -> tuple[list[Fact],
         if not quote_supports(found.fact, value, found.quote):
             reject(found, "The quoted words don't show this value.")
             continue
-        kept.append(Fact(**{**found.model_dump(), "value": value, "where": label}))
+        # There is one submission, so its facts need no number, whatever the reader wrote.
+        item = found.item if found.fact in PER_LOCATION + PER_CLAIM else 0
+        kept.append(Fact(**{**found.model_dump(), "item": item, "value": value, "where": label}))
 
     # In a spreadsheet, everything about one location must come from that location's row.
     rows = {f.item: _row(f) for f in kept if f.fact == "place" and _row(f)}

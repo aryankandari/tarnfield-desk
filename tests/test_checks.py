@@ -41,6 +41,20 @@ def test_wrong_label_is_corrected_when_the_quote_is_elsewhere():
     assert kept[0].where == "Locations!B3"
 
 
+def test_a_short_quote_in_the_wrong_place_is_not_guessed():
+    yes = dict(fact="sprinklers", value="yes", quote="Yes")
+    kept, _ = checks.verify([one(**yes, where="[Locations!D3]")], DOCUMENTS)
+    assert kept[0].where == "Locations!D3"
+    kept, rejected = checks.verify([one(**yes, where="row 3")], DOCUMENTS)
+    assert not kept and rejected
+
+
+def test_facts_about_the_whole_submission_need_no_number():
+    name = one(fact="insured_name", item=2, value="Delmar Print Works", file="application.pdf", where="page 1", quote="Delmar Print Works")
+    kept, _ = checks.verify([name], DOCUMENTS)
+    assert kept[0].key == "insured_name"
+
+
 def test_date_must_match_the_whole_day():
     assert not checks.quote_supports("start_date", "2027-03-01", "March 15, 2027")
     assert checks.quote_supports("start_date", "2027-03-01", "from March 1, 2027.")

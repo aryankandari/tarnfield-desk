@@ -1,0 +1,242 @@
+[
+ {
+  "case": "01-delmar-print-works",
+  "facts": 22,
+  "facts_wrong": [],
+  "read": 23,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "rules_right": true,
+  "wanted": "ask_broker",
+  "suggestion": "ask_broker",
+  "agent_suggestion": null,
+  "differences": [],
+  "model": "z-ai/glm-5.3:free",
+  "prompts": [
+   "reader-2ba8481e",
+   "review-0923e697"
+  ]
+ },
+ {
+  "case": "01-delmar-print-works, after the reply",
+  "wanted": "refer",
+  "suggestion": "refer",
+  "agent_suggestion": "refer",
+  "differences": []
+ },
+ {
+  "case": "02-orrin-cold-storage",
+  "facts": 18,
+  "facts_wrong": [
+   "insured_name: expected Orrin Cold Storage, got None",
+   "broker: expected Halden Brokerage, got None",
+   "business_type: expected Cold storage, got None",
+   "cover_requested: expected Property and general liability, got None",
+   "received_date: expected 2026-12-29, got None",
+   "start_date: expected 2027-03-15, got None",
+   "stated_total: expected 9400000, got None",
+   "insured_name#1: not in the key",
+   "broker#1: not in the key",
+   "business_type#1: not in the key",
+   "cover_requested#1: not in the key",
+   "start_date#1: not in the key",
+   "stated_total#1: not in the key",
+   "insured_name#2: not in the key",
+   "start_date#2: not in the key",
+   "stated_total#2: not in the key",
+   "received_date#1: not in the key",
+   "sprinklers#3: not in the key",
+   "sprinklers#4: not in the key"
+  ],
+  "read": 23,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": false,
+  "flag_right": true,
+  "rules_right": false,
+  "wanted": "quote",
+  "suggestion": "ask_broker",
+  "agent_suggestion": null,
+  "differences": [],
+  "model": "z-ai/glm-5.3:free",
+  "prompts": [
+   "reader-2ba8481e"
+  ]
+ },
+ {
+  "case": "03-tolland-furniture",
+  "facts": 16,
+  "facts_wrong": [
+   "insured_name: expected Tolland Furniture, got None",
+   "broker: expected Pike and Lowe, got None",
+   "business_type: expected Furniture manufacturing, got None",
+   "cover_requested: expected Property and general liability, got None",
+   "received_date: expected 2026-12-29, got None",
+   "start_date: expected 2027-02-15, got None",
+   "stated_total: expected 9600000, got None",
+   "sprinklers#2: expected yes, got no",
+   "no_claims: expected none, got None",
+   "insured_name#1: not in the key",
+   "start_date#1: not in the key",
+   "stated_total#1: not in the key",
+   "broker#1: not in the key",
+   "business_type#1: not in the key",
+   "cover_requested#1: not in the key",
+   "insured_name#2: not in the key",
+   "start_date#2: not in the key",
+   "stated_total#2: not in the key",
+   "received_date#1: not in the key",
+   "no_claims#1: not in the key"
+  ],
+  "read": 20,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": false,
+  "flag_right": true,
+  "rules_right": false,
+  "wanted": "decline",
+  "suggestion": "ask_broker",
+  "agent_suggestion": null,
+  "differences": [],
+  "model": "z-ai/glm-5.3:free",
+  "prompts": [
+   "reader-2ba8481e"
+  ]
+ },
+ {
+  "case": "04-benning-hotels",
+  "facts": 29,
+  "facts_wrong": [
+   "insured_name: expected Benning Hotels, got None",
+   "broker: expected Carrow Partners, got None",
+   "business_type: expected Hotels, got None",
+   "cover_requested: expected Property and general liability, got None",
+   "received_date: expected 2026-12-30, got None",
+   "start_date: expected 2027-03-15, got None",
+   "stated_total: expected 38000000, got None",
+   "insured_name#1: not in the key",
+   "start_date#1: not in the key",
+   "stated_total#1: not in the key",
+   "broker#1: not in the key",
+   "business_type#1: not in the key",
+   "cover_requested#1: not in the key",
+   "received_date#1: not in the key"
+  ],
+  "read": 33,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": false,
+  "flag_right": true,
+  "rules_right": false,
+  "wanted": "refer",
+  "suggestion": "ask_broker",
+  "agent_suggestion": null,
+  "differences": [],
+  "model": "z-ai/glm-5.3:free",
+  "prompts": [
+   "reader-2ba8481e"
+  ]
+ },
+ {
+  "case": "05-ridgeway-foods",
+  "facts": 18,
+  "facts_wrong": [
+   "insured_name: expected Ridgeway Foods, got None",
+   "broker: expected Carrow Partners, got None",
+   "business_type: expected Food distribution, got None",
+   "cover_requested: expected Property and general liability, got None",
+   "received_date: expected 2026-12-30, got None",
+   "start_date: expected 2027-03-01, got None",
+   "stated_total: expected 14600000, got None",
+   "sprinklers#2: expected yes, got None",
+   "insured_name#1: not in the key",
+   "broker#1: not in the key",
+   "business_type#1: not in the key",
+   "cover_requested#1: not in the key",
+   "start_date#1: not in the key",
+   "stated_total#1: not in the key",
+   "insured_name#2: not in the key",
+   "insured_name#3: not in the key",
+   "start_date#2: not in the key",
+   "received_date#1: not in the key",
+   "stated_total#2: not in the key"
+  ],
+  "read": 22,
+  "bad_quotes": 0,
+  "rejected": [
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes",
+    "by": "Reader agent",
+    "why": "The value comes from another location's row."
+   }
+  ],
+  "gaps_right": false,
+  "flag_right": true,
+  "rules_right": false,
+  "wanted": "ask_broker",
+  "suggestion": "ask_broker",
+  "agent_suggestion": null,
+  "differences": [],
+  "model": "z-ai/glm-5.3:free",
+  "prompts": [
+   "reader-2ba8481e"
+  ]
+ },
+ {
+  "case": "06-kessler-machine-shop",
+  "facts": 30,
+  "facts_wrong": [
+   "insured_name: expected Kessler Machine Shop, got None",
+   "broker: expected Orchard Risk, got None",
+   "business_type: expected Machine shop, got None",
+   "cover_requested: expected Property and general liability, got None",
+   "received_date: expected 2026-12-31, got None",
+   "start_date: expected 2027-02-20, got None",
+   "stated_total: expected 7800000, got None",
+   "sprinklers#2: expected yes, got None",
+   "insured_name#1: not in the key",
+   "start_date#1: not in the key",
+   "stated_total#1: not in the key",
+   "broker#1: not in the key",
+   "business_type#1: not in the key",
+   "cover_requested#1: not in the key",
+   "insured_name#2: not in the key",
+   "insured_name#3: not in the key",
+   "start_date#2: not in the key",
+   "stated_total#2: not in the key",
+   "received_date#1: not in the key"
+  ],
+  "read": 34,
+  "bad_quotes": 0,
+  "rejected": [
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes",
+    "by": "Reader agent",
+    "why": "The value comes from another location's row."
+   }
+  ],
+  "gaps_right": false,
+  "flag_right": true,
+  "rules_right": false,
+  "wanted": "refer",
+  "suggestion": "ask_broker",
+  "agent_suggestion": null,
+  "differences": [],
+  "model": "z-ai/glm-5.3:free",
+  "prompts": [
+   "reader-2ba8481e"
+  ]
+ }
+]

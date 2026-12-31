@@ -13,8 +13,8 @@ load_dotenv(ROOT / ".env")  # for running on your own machine. A host sets these
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://localhost/tarnfield")
 # An open model. Any server that speaks the OpenAI chat format works, including one the insurer runs itself.
-MODEL = os.environ.get("MODEL", "openai/gpt-oss-120b")
-MODEL_URL = os.environ.get("MODEL_URL", "https://api.groq.com/openai/v1")
+MODEL = os.environ.get("MODEL", "z-ai/glm-5.3:free")
+MODEL_URL = os.environ.get("MODEL_URL", "https://openrouter.ai/api/v1")
 MODEL_KEY = os.environ.get("MODEL_KEY", "")
 MAX_MODEL_CALLS_PER_DAY = int(os.environ.get("MAX_MODEL_CALLS_PER_DAY", "30"))
 PASSCODE = os.environ.get("DEMO_PASSCODE", "")
