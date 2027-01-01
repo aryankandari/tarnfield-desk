@@ -104,6 +104,7 @@ def test_the_review_agent_gets_no_names(desk, sent):
         ("claim_date", 1, "2024-02-11"), ("claim_paid", 1, "42500"), ("claim_cause", 1, "Fall, claimant: Victor Hale, 937-555-0117"))])
     review, call = review_submission(facts)
     assert not [w for w in ("Delmar", "Halden", "Victor", "Hale", "555-0117") if w in sent[0]]
+    assert sent[0].count("confirmed, but not shown to you") == 2
     assert "Commercial printing" in sent[0] and review.reasons == ["See the note about Victor Hale."] and call.hidden == {"phone number": 1, "name": 1}
 
 

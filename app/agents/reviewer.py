@@ -13,8 +13,9 @@ def review_submission(facts: Facts) -> tuple[Review, CallInfo]:
     It never sees the broker's files, so words planted in a covering note can't reach it as a letter would.
     It also isn't told the code's rule results, so the two can be compared.
     """
-    # No rule needs the insured's or the broker's name, so they aren't sent.
-    shown = {key: show(key.split("#")[0], facts.get(key)) for key in facts.mentions if facts.get(key) and key not in ("insured_name", "broker")}
+    shown = {key: show(key.split("#")[0], facts.get(key)) for key in facts.mentions if facts.get(key)}
+    # No rule needs these names. The agent is told they are known, or it takes them as missing.
+    shown |= {key: "confirmed, but not shown to you" for key in ("insured_name", "broker") if key in shown}
     hider = Hider(list(shown.values()))
     lines = [f"{key}: {defang(hider.hide(value))}" for key, value in shown.items()]
     paid = facts.recent_claims() or []

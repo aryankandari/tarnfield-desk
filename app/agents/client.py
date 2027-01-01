@@ -20,7 +20,27 @@ def _prompt(name: str) -> tuple[str, str]:
     return text, f"{name}-{hashlib.sha256(text.encode()).hexdigest()[:8]}"
 
 
+# OpenRouter passes calls to many hosts. Use only those that keep to the answer format and don't store prompts.
+HOSTS = {"provider": {"require_parameters": True, "data_collection": "deny"}} if "openrouter.ai" in MODEL_URL else {}
+
+
+class BadFormat(Exception):
+    """The model answered, but not in the format asked for."""
+
+
 def ask(agent: str, prompt_name: str, content: str, shape):
+    """The model's checked answer. A badly formed one is asked for once more."""
+    try:
+        return _ask_once(agent, prompt_name, content, shape)
+    except BadFormat:
+        pass
+    try:
+        return _ask_once(agent, prompt_name, content, shape)
+    except BadFormat:
+        raise AgentProblem(f"The {agent.lower()}'s answer was cut off or incomplete. Try again, or handle this file by hand.")
+
+
+def _ask_once(agent: str, prompt_name: str, content: str, shape):
     if not MODEL_KEY:
         raise AgentProblem("No model key is set, so the agents can't run. Add MODEL_KEY to the settings.")
     if db.model_calls_today() >= MAX_MODEL_CALLS_PER_DAY:
@@ -35,6 +55,7 @@ def ask(agent: str, prompt_name: str, content: str, shape):
         response = client.chat.completions.create(
             model=MODEL, max_completion_tokens=16000, reasoning_effort="medium",
             messages=[{"role": "system", "content": prompt}, {"role": "user", "content": content}],
+            extra_body=HOSTS,
             response_format={"type": "json_schema", "json_schema": {
                 "name": shape.__name__, "strict": True, "schema": shape.model_json_schema()}},
         )
@@ -57,6 +78,6 @@ def ask(agent: str, prompt_name: str, content: str, shape):
     try:
         answer = shape.model_validate_json(response.choices[0].message.content or "")
     except ValidationError:
-        raise AgentProblem(f"The {agent.lower()}'s answer was cut off or incomplete. Try again, or handle this file by hand.")
+        raise BadFormat()
     return answer, CallInfo(agent=agent, model=response.model, prompt_version=version,
                             input_tokens=used.prompt_tokens, output_tokens=used.completion_tokens)

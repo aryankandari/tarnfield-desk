@@ -285,12 +285,19 @@ def test_paid_calls_that_fail_still_count(desk, monkeypatch):
     def too_slow(request):
         raise httpx.ReadTimeout("slow", request=request)
 
-    for handler, problem in ((lambda _: reply('{"facts": ['), "cut off"), (too_slow, "too long")):
+    # A badly formed answer is asked for twice, and both calls count.
+    for handler, problem, calls in ((lambda _: reply('{"facts": ['), "cut off", 2), (too_slow, "too long", 1)):
         model_that_answers(monkeypatch, handler)
         before = db.model_calls_today()
         with pytest.raises(agents.AgentProblem, match=problem):
             model.ask("Reader agent", "reader", "", Reading)
-        assert db.model_calls_today() == before + 1
+        assert db.model_calls_today() == before + calls
+
+
+def test_a_badly_formed_answer_is_asked_for_once_more(desk, monkeypatch):
+    answers = iter(['{"facts": [', '{"facts": [], "flagged_text": []}'])
+    model_that_answers(monkeypatch, lambda _: reply(next(answers)))
+    assert model.ask("Reader agent", "reader", "the files", Reading)[0].facts == []
 
 
 def test_a_missing_key_is_explained(desk, monkeypatch):
