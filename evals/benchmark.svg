@@ -8,19 +8,16 @@
 <line x1="80" x2="820" y1="179" y2="179" stroke="#e6e6e6"/><text x="70" y="183" font-size="13" fill="#666" text-anchor="end">90%</text>
 <line x1="80" x2="820" y1="120" y2="120" stroke="#e6e6e6"/><text x="70" y="124" font-size="13" fill="#666" text-anchor="end">100%</text>
 <text x="80" y="438" font-size="13" fill="#666" text-anchor="middle">$0</text>
-<text x="179" y="438" font-size="13" fill="#666" text-anchor="middle">$1</text>
-<text x="277" y="438" font-size="13" fill="#666" text-anchor="middle">$2</text>
-<text x="376" y="438" font-size="13" fill="#666" text-anchor="middle">$3</text>
-<text x="475" y="438" font-size="13" fill="#666" text-anchor="middle">$4</text>
-<text x="573" y="438" font-size="13" fill="#666" text-anchor="middle">$5</text>
-<text x="672" y="438" font-size="13" fill="#666" text-anchor="middle">$6</text>
-<text x="771" y="438" font-size="13" fill="#666" text-anchor="middle">$7</text>
-<text x="450" y="466" font-size="13" fill="#666" text-anchor="middle">Model cost for 1,000 submissions</text>
+<text x="244" y="438" font-size="13" fill="#666" text-anchor="middle">$2</text>
+<text x="409" y="438" font-size="13" fill="#666" text-anchor="middle">$4</text>
+<text x="573" y="438" font-size="13" fill="#666" text-anchor="middle">$6</text>
+<text x="738" y="438" font-size="13" fill="#666" text-anchor="middle">$8</text>
+<text x="450" y="466" font-size="13" fill="#666" text-anchor="middle">Model cost a month, for the 1,200 submissions in the brief</text>
 <circle cx="176.1" cy="284.4" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="189" y="289" font-size="14" font-weight="400" fill="#191919">GLM 5.3 Flash</text>
-<circle cx="179.2" cy="120.0" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="138" y="105" font-size="14" font-weight="400" fill="#191919">Gemma 4 31B</text>
+<circle cx="179.2" cy="120.0" r="8" fill="#257de0" stroke="#fff" stroke-width="2"/><text x="97" y="105" font-size="14" font-weight="700" fill="#191919">Gemma 4 31B (chosen)</text>
 <circle cx="182.9" cy="185.8" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="196" y="191" font-size="14" font-weight="400" fill="#191919">Qwen4 35B</text>
 <circle cx="218.1" cy="251.6" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="231" y="257" font-size="14" font-weight="400" fill="#191919">gpt-oss-120b</text>
 <circle cx="279.5" cy="120.0" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="209" y="145" font-size="14" font-weight="400" fill="#191919">DeepSeek V4.1 Flash</text>
 <circle cx="347.6" cy="120.0" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="361" y="125" font-size="14" font-weight="400" fill="#191919">Claude Haiku 5.5</text>
-<circle cx="672.0" cy="120.0" r="8" fill="#257de0" stroke="#fff" stroke-width="2"/><text x="561" y="105" font-size="14" font-weight="700" fill="#191919">Nemotron 3.5 Super (chosen)</text>
+<circle cx="672.0" cy="120.0" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="685" y="125" font-size="14" font-weight="400" fill="#191919">Nemotron 3.5 Super</text>
 </svg>

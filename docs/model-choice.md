@@ -1,46 +1,37 @@
 # Why this model
 
-**We chose NVIDIA's Nemotron 3.5 Super.** It was the only model with no mistakes and no failed runs over three runs of every sample. It costs about half a cent per submission, and its weights are open, so Tarnfield could later run it on its own servers.
+**We chose Google's Gemma 4 31B.** Four of the seven models we scored made no mistakes, so accuracy alone couldn't decide it. Of those four, Gemma was the cheapest, the fastest, and the smallest whose size we know, which makes it the easiest to run on an insurer's own servers later.
+
+![Cost against accuracy for each model](../evals/benchmark.svg)
 
 ## Measured, January 1, 2027
 
-Three runs of each of the six samples, with the same prompts, checks and answer key.
+Three runs of each of the six samples, with the same files, prompts, checks and answer key.
 
-| | Nemotron 3.5 Super (chosen) | gpt-oss-120b |
-| --- | --- | --- |
-| Facts right | **399 of 399** | 367 of 370 |
-| Quotes that really appear in the file | 452 of 452 | 416 of 416 |
-| Suggestions shown that match the key | **21 of 21** | 19 of 20 |
-| Reader handled planted text right | **18 of 18** | 15 of 17 |
-| Quotes suggested when they shouldn't be | 0 | 0 |
-| Runs that failed | **0 of 18** | 1 of 18 |
-| Typical time per call: reader, review agent | 12 s, 11 s | 10 s, 6 s |
-| Cost per submission, one call to each agent | $0.006 | $0.0014 |
+| Model | Runs with no mistake | Cost a month | Seconds per submission | Open weights |
+| --- | --- | --- | --- | --- |
+| **Gemma 4 31B** (chosen) | **18 of 18** | **$1.21** | **8** | Yes |
+| DeepSeek V4.1 Flash | 18 of 18 | $2.43 | 26 | Yes |
+| Claude Haiku 5.5 | 18 of 18 | $3.25 | 18 | No |
+| Nemotron 3.5 Super | 18 of 18 | $7.20 | 23 | Yes |
+| Qwen4 35B | 16 of 18 | $1.25 | 22 | Yes |
+| gpt-oss-120b | 14 of 18 | $1.68 | 16 | Yes |
+| GLM 5.3 Flash | 13 of 18 | $1.17 | 8 | Yes |
 
-GLM 5.3 was tried once, on December 31, with an earlier prompt: 133 of 133 facts right, and one wrong suggestion that code caught. It isn't compared above because the conditions differed.
+Cost a month is the measured cost of one call to each agent, times the 1,200 submissions a month in the brief. Files read again or sent back would add to it. No model ever suggested a quote it shouldn't have. [The full benchmark](../evals/benchmark.md) has every measure.
 
-**Why not the cheaper one?** gpt-oss-120b costs about a quarter as much, but it made small reading mistakes and had a failed run. At this volume the difference is about $5 a month, which is less than the time lost to one avoidable email to a broker.
+## Why these things mattered
 
-## Cost at Tarnfield's volume, estimated
+1. **No mistakes first.** An assistant has to put every mistake right, which costs far more than any of these models.
+2. **Then privacy.** Gemma's weights are public under the Apache 2.0 licence and take about 63 GB, which can fit on one large graphics card. Running it in-house would cost more than these prices, not less. The reason to do it is that broker files would never leave the insurer.
+3. **Then speed and cost.** Every model here is cheap. The fast one is nicer to use.
 
-For the 1,200 submissions a month in the brief, with one call to each agent per submission. Files sent back or run again would add to this.
-
-| Option | Per month | Basis |
-| --- | --- | --- |
-| gpt-oss-120b, hosted | about $2 | What we paid per call |
-| **Nemotron 3.5 Super, hosted** | **about $7** | What we paid per call |
-| Claude Haiku 5.5 | about $1 to $3 | List price, not tested |
-| Claude Sonnet 5.6 | about $30 to $65 | List price, not tested |
-| Claude Opus 5.6 | about $60 to $130 | List price, not tested |
-| An open model on a rented graphics card, always on | about $250 to $650 | Hourly prices found online for a 24 GB card. Nemotron needs more than one |
-
-The Claude rows use list prices on OpenRouter on January 1, 2027, and the range of tokens that other models used on these samples. We didn't run Claude, so we make no claim about its accuracy.
-
-**Running the model in-house costs more, not less.** The reason to do it is privacy: broker files would never leave Tarnfield's systems.
+Larger Claude models weren't tested. At OpenRouter's list prices on that day, Claude Sonnet 5.6 would cost roughly $30 to $65 a month and Claude Opus 5.6 roughly $60 to $130, and a cheaper model already made no mistakes here.
 
 ## What these numbers don't show
 
-- The six samples are short, tidy and written by us, and the prompts were improved after seeing them. Real files will be messier, so a pilot should score the model on real submissions first.
-- The model isn't the only safeguard. Code checks every quote and tests every rule, and a person decides. When a model slipped in our tests, the app asked the broker, suggested a referral or stopped. It never suggested a wrong quote.
+- **They don't rank the top four.** All four were perfect on six short, tidy samples that we wrote, with prompts improved on those samples. Real files are messier, so a pilot should run this benchmark on real submissions before settling on a model.
+- **Gemma explains itself briefly,** often in one sentence. If underwriters want more, that is a prompt change to make and score.
+- **The model isn't the only safeguard.** Code checks every quote and tests every rule, and a person decides. When a model slipped, the app asked the broker, suggested a referral or stopped.
 
-To repeat this: `MODEL=<name> MAX_MODEL_CALLS_PER_DAY=300 .venv/bin/python -m evals.score --out results-<name>`
+To add a model: `MODEL=<name> MAX_MODEL_CALLS_PER_DAY=300 .venv/bin/python -m evals.score --out results-<name>`, add its name to `evals/benchmark.py`, then run `.venv/bin/python -m evals.benchmark`. Set `MODEL_EFFORT=medium` for models that have that setting.

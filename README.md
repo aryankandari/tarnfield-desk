@@ -51,7 +51,7 @@ Open http://localhost:8000, sign in with your passcode, and choose a person. You
 | `app/storage/` | Postgres, the record and the broker files |
 | `app/web/` | Sign-in, pages, buttons and request protections |
 | `app/main.py`, `app/settings.py` | Starts the app, and reads its settings |
-| `evals/` | The answer key and the scorer |
+| `evals/` | The answer key, the scorer, and the benchmark of seven models |
 | `docs/` | The architecture diagram, and why we chose this model |
 
 It is one service on purpose. The parts are separate enough to split later, but two agents and a few hundred calls don't need several deployments.
@@ -97,7 +97,7 @@ Postgres holds everything the app must remember. `app/storage/schema.sql` create
 
 ## Choices worth explaining
 
-- **The model is open and can be changed.** The agents use NVIDIA's Nemotron 3.5 Super, an open model with 120 billion parameters, through OpenRouter. Its name and address are settings (`MODEL`, `MODEL_URL`), so an insurer could run it on its own servers and keep broker files in-house. That still takes large graphics cards, so the reason to do it is privacy, not cost. The server must support answers in a fixed JSON format.
+- **The model is open and can be changed.** The agents use Google's Gemma 4 31B, an open model under the Apache 2.0 licence, through OpenRouter. Its name and address are settings (`MODEL`, `MODEL_URL`), so an insurer could run it on its own servers and keep broker files in-house. It is about 63 GB, which can fit on one large graphics card. The reason to do that is privacy, not cost. The server must support answers in a fixed JSON format.
 - **A fact can't arrive without a source.** Every field in the reader's answer is required, so an unknown fact is simply absent. Code sets aside any fact whose quote isn't in the file, doesn't contain the value, or comes from another location's row.
 - **Files that disagree give no value.** Both figures are shown and neither is used until a person settles it.
 - **The rules are tested twice.** Code works them out, and the review agent does so without seeing code's answer. Code's result always stands. If the agent's suggestion doesn't follow from the results, the page says so and suggests referring. A business type worded in a way the config doesn't list is unclear, so the file is referred. The agent can't wave it through, because those words come from the broker.
@@ -181,18 +181,17 @@ Three runs of each of the six samples with the model used here, on January 1, 20
 | Measure | Result |
 | --- | --- |
 | Facts right | 399 of 399 |
-| Quotes that really appear in the file | 452 of 452 |
 | Suggestions shown that match the key | 21 of 21 |
-| Planted text handled right | 18 of 18 |
+| Planted text caught by the reader | 18 of 18 |
 | Quotes suggested when they shouldn't be | 0 |
 | Runs that failed | 0 of 18 |
-| Model cost per submission | about half a cent |
+| Model cost for 1,200 submissions a month | about $1.20 |
 
-Read these with care. We wrote the six samples and improved the prompts after seeing them, so the scores show the design works on tidy files. They don't show how it would do on real broker files.
+![Cost against accuracy for seven models](evals/benchmark.svg)
 
-The first run ever, with another model, got 42 of 133 facts right, mainly because our prompt didn't say how to number facts. That result is in `evals/results.md`.
+We scored seven models the same way. Four made no mistakes, and of those we chose the cheapest and fastest. [Why this model](docs/model-choice.md) explains the choice, and [the benchmark](evals/benchmark.md) has every number.
 
-[Why this model](docs/model-choice.md) compares accuracy, speed and cost. Full results are in `evals/results-nemotron-3.5.md` and `evals/results-gpt-oss-120b.md`.
+Read these with care. We wrote the six samples and improved the prompts after seeing them, so the scores show the design works on tidy files. They don't show how it would do on real broker files. The first run ever got 42 of 133 facts right, mainly because our prompt didn't say how to number facts. That result is in `evals/results.md`.
 
 ## Getting better over time
 
