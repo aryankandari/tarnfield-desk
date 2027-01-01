@@ -86,4 +86,6 @@ class CallInfo(BaseModel):
     prompt_version: str
     input_tokens: int = 0
     output_tokens: int = 0
+    cost: float | None = None     # in dollars, when the provider says
+    seconds: float = 0
     hidden: dict[str, int] = {}   # how many personal details were hidden from the model, by kind

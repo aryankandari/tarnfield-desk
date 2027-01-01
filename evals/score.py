@@ -40,15 +40,20 @@ def run_agents(case_id: str) -> dict:
     facts = domain.Facts(kept)
     gaps = domain.find_gaps(facts, rejected)
     out = {"facts": facts, "read": len(reading.facts), "reading": reading.model_dump()["facts"], "rejected": rejected, "gaps": gaps, "model": call.model,
-           "prompts": [call.prompt_version], "flagged": [f.quote for f in reading.flagged_text],
+           "prompts": [call.prompt_version], "calls": [_measured(call)], "flagged": [f.quote for f in reading.flagged_text],
            "shown": [f.quote for f in reading.flagged_text + domain.find_planted(documents, reading.flagged_text)], "rules": domain.apply_rules(facts)}
     return out | review(facts, out) if not gaps else out | {"suggestion": "ask_broker", "agent_suggestion": None, "differences": []}
+
+
+def _measured(call) -> dict:
+    return {"agent": call.agent, "seconds": call.seconds, "cost": call.cost, "input_tokens": call.input_tokens, "output_tokens": call.output_tokens}
 
 
 def review(facts, out) -> dict:
     opinion, call = agents.review_submission(facts)
     combined = domain.combine(domain.apply_rules(facts), opinion.model_dump())
     out["prompts"].append(call.prompt_version)
+    out["calls"].append(_measured(call))
     return {k: combined[k] for k in ("rules", "suggestion", "agent_suggestion", "differences")}
 
 
@@ -75,7 +80,7 @@ def compare(case: dict, out: dict) -> dict:
         "shown_right": case["flag_text"] in shown if case["flag_text"] else not out["shown"],
         "rules_right": {str(r["rule"]): r["result"] for r in out["rules"]} == case["rules"],
         "wanted": case["suggestion"], "suggestion": out["suggestion"], "agent_suggestion": out["agent_suggestion"],
-        "differences": out["differences"], "reading": out["reading"], "model": out["model"], "prompts": out["prompts"],
+        "differences": out["differences"], "reading": out["reading"], "model": out["model"], "prompts": out["prompts"], "calls": list(out["calls"]),
     }
     return result
 
@@ -91,7 +96,7 @@ def after_reply(case: dict, out: dict) -> dict | None:
     if domain.find_gaps(facts, []):
         return {"case": case["id"] + ", after the reply", "wanted": reply["suggestion"], "suggestion": "ask_broker", "agent_suggestion": None, "differences": []}
     done = review(facts, out)
-    return {"case": case["id"] + ", after the reply", "wanted": reply["suggestion"], **{k: done[k] for k in ("suggestion", "agent_suggestion", "differences")}}
+    return {"case": case["id"] + ", after the reply", "wanted": reply["suggestion"], "calls": out["calls"][-1:], **{k: done[k] for k in ("suggestion", "agent_suggestion", "differences")}}
 
 
 def one_run(case_id: str) -> list[dict]:

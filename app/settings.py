@@ -21,6 +21,7 @@ DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://localhost/tarnfield"
 MODEL = os.environ.get("MODEL", "nvidia/nemotron-3.5-super-vl")
 MODEL_URL = os.environ.get("MODEL_URL", "https://openrouter.ai/api/v1")
 MODEL_KEY = os.environ.get("MODEL_KEY", "")
+MODEL_EFFORT = os.environ.get("MODEL_EFFORT", "medium")  # how long it thinks. Empty for models without this setting.
 MAX_MODEL_CALLS_PER_DAY = int(os.environ.get("MAX_MODEL_CALLS_PER_DAY", "30"))
 PASSCODE = os.environ.get("DEMO_PASSCODE", "")
 SESSION_SECRET = os.environ.get("SESSION_SECRET", "")

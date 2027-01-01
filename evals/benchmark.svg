@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 480" width="860" height="480" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Cost against accuracy for 7 models"><rect width="860" height="480" fill="#fff"/>
+<text x="24" y="34" font-size="20" font-weight="700" fill="#191919">Cost and accuracy of each model</text>
+<text x="24" y="58" font-size="14" fill="#666">Share of runs with no mistake at all, over three runs of six samples. Higher and further left is better.</text>
+<line x1="80" x2="820" y1="416" y2="416" stroke="#e6e6e6"/><text x="70" y="420" font-size="13" fill="#666" text-anchor="end">50%</text>
+<line x1="80" x2="820" y1="357" y2="357" stroke="#e6e6e6"/><text x="70" y="361" font-size="13" fill="#666" text-anchor="end">60%</text>
+<line x1="80" x2="820" y1="298" y2="298" stroke="#e6e6e6"/><text x="70" y="302" font-size="13" fill="#666" text-anchor="end">70%</text>
+<line x1="80" x2="820" y1="238" y2="238" stroke="#e6e6e6"/><text x="70" y="242" font-size="13" fill="#666" text-anchor="end">80%</text>
+<line x1="80" x2="820" y1="179" y2="179" stroke="#e6e6e6"/><text x="70" y="183" font-size="13" fill="#666" text-anchor="end">90%</text>
+<line x1="80" x2="820" y1="120" y2="120" stroke="#e6e6e6"/><text x="70" y="124" font-size="13" fill="#666" text-anchor="end">100%</text>
+<text x="80" y="438" font-size="13" fill="#666" text-anchor="middle">$0</text>
+<text x="179" y="438" font-size="13" fill="#666" text-anchor="middle">$1</text>
+<text x="277" y="438" font-size="13" fill="#666" text-anchor="middle">$2</text>
+<text x="376" y="438" font-size="13" fill="#666" text-anchor="middle">$3</text>
+<text x="475" y="438" font-size="13" fill="#666" text-anchor="middle">$4</text>
+<text x="573" y="438" font-size="13" fill="#666" text-anchor="middle">$5</text>
+<text x="672" y="438" font-size="13" fill="#666" text-anchor="middle">$6</text>
+<text x="771" y="438" font-size="13" fill="#666" text-anchor="middle">$7</text>
+<text x="450" y="466" font-size="13" fill="#666" text-anchor="middle">Model cost for 1,000 submissions</text>
+<circle cx="176.1" cy="284.4" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="189" y="289" font-size="14" font-weight="400" fill="#191919">GLM 5.3 Flash</text>
+<circle cx="179.2" cy="120.0" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="138" y="105" font-size="14" font-weight="400" fill="#191919">Gemma 4 31B</text>
+<circle cx="182.9" cy="185.8" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="196" y="191" font-size="14" font-weight="400" fill="#191919">Qwen4 35B</text>
+<circle cx="218.1" cy="251.6" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="231" y="257" font-size="14" font-weight="400" fill="#191919">gpt-oss-120b</text>
+<circle cx="279.5" cy="120.0" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="209" y="145" font-size="14" font-weight="400" fill="#191919">DeepSeek V4.1 Flash</text>
+<circle cx="347.6" cy="120.0" r="6" fill="#8a8a8a" stroke="#fff" stroke-width="2"/><text x="361" y="125" font-size="14" font-weight="400" fill="#191919">Claude Haiku 5.5</text>
+<circle cx="672.0" cy="120.0" r="8" fill="#257de0" stroke="#fff" stroke-width="2"/><text x="561" y="105" font-size="14" font-weight="700" fill="#191919">Nemotron 3.5 Super (chosen)</text>
+</svg>

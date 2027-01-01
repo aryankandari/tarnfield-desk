@@ -1,12 +1,13 @@
 """One call to the model, with a fixed answer format, a daily limit and errors a person can act on."""
 import hashlib
+import time
 
 import openai
 from langsmith.wrappers import wrap_openai
 from pydantic import ValidationError
 
 from ..domain import CallInfo, leftovers
-from ..settings import MAX_MODEL_CALLS_PER_DAY, MODEL, MODEL_KEY, MODEL_URL, PROMPTS
+from ..settings import MAX_MODEL_CALLS_PER_DAY, MODEL, MODEL_EFFORT, MODEL_KEY, MODEL_URL, PROMPTS
 from ..storage import db
 
 
@@ -51,9 +52,10 @@ def _ask_once(agent: str, prompt_name: str, content: str, shape):
     prompt, version = _prompt(prompt_name)
     # A free plan allows few tokens a minute. The client waits and retries when it is told to slow down.
     client = wrap_openai(openai.OpenAI(base_url=MODEL_URL, api_key=MODEL_KEY, timeout=120, max_retries=8))
+    began = time.monotonic()
     try:
         response = client.chat.completions.create(
-            model=MODEL, max_completion_tokens=16000, reasoning_effort="medium",
+            model=MODEL, max_completion_tokens=16000, **({"reasoning_effort": MODEL_EFFORT} if MODEL_EFFORT else {}),
             messages=[{"role": "system", "content": prompt}, {"role": "user", "content": content}],
             extra_body=HOSTS,
             response_format={"type": "json_schema", "json_schema": {
@@ -80,4 +82,5 @@ def _ask_once(agent: str, prompt_name: str, content: str, shape):
     except ValidationError:
         raise BadFormat()
     return answer, CallInfo(agent=agent, model=response.model, prompt_version=version,
-                            input_tokens=used.prompt_tokens, output_tokens=used.completion_tokens)
+                            input_tokens=used.prompt_tokens, output_tokens=used.completion_tokens,
+                            cost=getattr(used, "cost", None), seconds=round(time.monotonic() - began, 1))
