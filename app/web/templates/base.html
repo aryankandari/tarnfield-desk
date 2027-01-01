@@ -11,6 +11,7 @@
 <header class="top">
   <a class="brand" href="/">Tarnfield submissions</a>
   {% if person %}
+  <a href="/quality">Quality</a>
   <form class="switch" method="post" action="/switch">
     <input type="hidden" name="next" value="{{ request.url.path }}">
     <label for="who">Signed in as</label>

@@ -194,6 +194,19 @@ The first run ever, with another model, got 42 of 133 facts right, mainly becaus
 
 [Why this model](docs/model-choice.md) compares accuracy, speed and cost. Full results are in `evals/results-nemotron-3.5.md` and `evals/results-gpt-oss-120b.md`.
 
+## Getting better over time
+
+The scores above are from before going live. In daily use, the **Quality** page (`/quality`) shows how the agents are doing, counted from the record each time it opens:
+
+- facts an assistant had to correct
+- files an underwriter sent back
+- how often the first decision matched the suggestion
+- thumbs up and down on suggestions, with what was wrong
+
+Each is split by model and prompt version, so a change can be compared with what came before.
+
+**The agents don't learn by themselves.** A person looks for a pattern, adds those files to the test set, fixes the prompt or rule, and runs the scoring again. The change goes live only if nothing got worse. An insurer needs to know who changed its tools, and why. A decision that differs isn't always the agent's mistake, so the page doesn't call it one.
+
 ## Left out on purpose
 
 - Pricing and quote terms. The client asked for a prepared decision, not a price.

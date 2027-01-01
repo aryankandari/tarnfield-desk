@@ -40,6 +40,14 @@ def check_decision(person: dict, status: str, state: dict, facts: Facts, choice:
             raise NotAllowed("You can't quote this. " + " ".join(blocks) + " You can refer or decline it.")
 
 
+def check_feedback(person: dict, status: str, state: dict):
+    """Only the people who decide on a suggestion may rate it."""
+    if not state.get("review") or status not in ("ready to decide", "referred", "decided"):
+        raise NotAllowed("There is no suggestion to give feedback on yet.")
+    if person["role"] != "underwriter" and person["name"] != state.get("referred_to"):
+        raise NotAllowed("Only an underwriter, or the person this was referred to, can rate the suggestion.")
+
+
 def why_no_quote(state: dict, facts: Facts) -> list[str]:
     """What stops an underwriter from quoting this themselves. Empty when nothing does."""
     blocks, total = [], facts.total()

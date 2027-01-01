@@ -29,6 +29,13 @@ def queue(request: Request):
     return templates.TemplateResponse(request, "queue.html", {"person": person, "rows": rows})
 
 
+@router.get("/quality", response_class=HTMLResponse)
+def quality(request: Request):
+    """Counted from the record each time the page opens. Nothing is stored for it."""
+    person = signed_in(request)
+    return templates.TemplateResponse(request, "quality.html", {"person": person, "problems": domain.PROBLEMS, **domain.summarise(db.lines_for_quality())})
+
+
 @router.get("/submissions/{submission_id}", response_class=HTMLResponse)
 def submission_page(request: Request, submission_id: str):
     person, row = signed_in(request), find(submission_id)
@@ -36,7 +43,7 @@ def submission_page(request: Request, submission_id: str):
     facts = flow.facts_of(state) if state.get("facts") else None
     page = {"person": person, "row": row, "state": state, "facts": facts, "problem": request.session.pop("problem", ""),
             "whole": domain.WHOLE, "record": db.record_of(submission_id),
-            "runs": db.runs_of(row["case_id"]), "known_files": [f["name"] for f in state.get("files", [])], "replies": []}
+            "problems": domain.PROBLEMS, "runs": db.runs_of(row["case_id"]), "known_files": [f["name"] for f in state.get("files", [])], "replies": []}
     if facts:
         page["email"] = domain.broker_email(facts, state["gaps"]) if state["gaps"] else ""
         page["refer_options"] = domain.higher_authority(facts)

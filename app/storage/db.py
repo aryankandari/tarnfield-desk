@@ -83,6 +83,15 @@ def record_of(submission_id: str) -> list[dict]:
     return _all("SELECT * FROM record WHERE submission_id = %s ORDER BY id", submission_id)
 
 
+def lines_for_quality() -> list[dict]:
+    """The parts of every line that the quality page counts, oldest first."""
+    return _all("SELECT r.id, r.submission_id, s.case_id, r.at, r.actor, r.action, data->'call' AS call, data->'decision' AS decision, "
+                "data->'changes' AS changes, data->'feedback' AS feedback, "
+                "CASE WHEN action = 'Read the files' THEN data->'facts' END AS facts, "
+                "CASE WHEN action = 'Read the files' THEN data->'gaps' END AS gaps "
+                "FROM record r JOIN submissions s ON s.id = r.submission_id ORDER BY r.id")
+
+
 # ---- The daily limit on model calls ----
 
 def model_calls_today() -> int:

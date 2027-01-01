@@ -244,6 +244,23 @@
   <ul>{% for item in state.review.look_at %}<li>{{ item }}</li>{% endfor %}</ul>
   {% endif %}
   <p class="hint">Written by the review agent. The decision is the underwriter's.</p>
+  {% if person.role == "underwriter" or person.name == state.referred_to %}
+  {% set mine = record|selectattr("data.feedback")|selectattr("actor", "equalto", person.name)|list %}
+  {% if mine %}<p class="hint">Your last feedback: {{ "helpful" if mine[-1].data.feedback.helpful else "not helpful" }}. You can change it.</p>{% endif %}
+  <div class="row">
+    <form method="post" action="/submissions/{{ row.id }}/feedback"><button name="helpful" value="yes">👍 Helpful</button></form>
+  </div>
+  <details>
+    <summary>👎 Not helpful</summary>
+    <form method="post" action="/submissions/{{ row.id }}/feedback" class="stack">
+      <div class="grid">
+        <label>What was wrong<select name="problem">{% for key, text in problems.items() %}<option value="{{ key }}">{{ text }}</option>{% endfor %}</select></label>
+        <label>Note, if it helps<input name="note" maxlength="500" autocomplete="off"></label>
+      </div>
+      <div class="row"><button name="helpful" value="no">Send feedback</button></div>
+    </form>
+  </details>
+  {% endif %}
 </section>
 
 {% set may_decide = (person.name == state.referred_to) if state.referred_to else person.role == "underwriter" %}
@@ -290,6 +307,7 @@
           <div>{{ line.data.decision.reason }}</div>
           <div class="source">Suggested: {{ line.data.decision.suggested }}. {{ "Differs from the suggestion." if line.data.decision.differs else "Same as the suggestion." if line.data.decision.choice == line.data.decision.suggested }}{% if line.data.replaces and line.data.replaces.refer_to == line.data.decision.actor %} Decides the referral from {{ line.data.replaces.actor }}.{% elif line.data.replaces %} Replaces the decision to {{ line.data.replaces.choice }} by {{ line.data.replaces.actor }}.{% endif %}</div>
         {% endif %}
+        {% if line.data.feedback and not line.data.feedback.helpful %}<div>{{ problems[line.data.feedback.problem] }}{% if line.data.feedback.note %}. {{ line.data.feedback.note }}{% endif %}</div>{% endif %}
         {% if line.data.reason %}<div>{{ line.data.reason }}</div>{% endif %}
         {% for c in line.data.changes or [] %}<div>{{ labels[c.fact] }}{% if c.item %} #{{ c.item }}{% endif %} set to {{ show(c.fact, c.value) }}, from {{ c.file }}{% if c.quote %} <q>{{ c.quote }}</q>{% endif %}</div>{% endfor %}
         <details><summary>What this rested on</summary>

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Quality{% endblock %}
+{% macro share(n, of) %}{% if of %}<b>{{ n }}</b> of {{ of }}{% else %}<span class="blank">None yet</span>{% endif %}{% endmacro %}
+
+{% block main %}
+<h1>Quality</h1>
+<p>How the agents are doing in daily use, counted from the record. The agents don't change by themselves. A person reads this, fixes a prompt or rule, and scores it again before it goes live.</p>
+
+<section>
+  <h2>Reader agent</h2>
+  {% if readers %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Model and prompt</th><th class="num">Submissions read</th><th class="num">Facts an assistant corrected</th></tr></thead>
+    <tbody>
+    {% for (model, prompt), c in readers.items() %}
+    <tr><td>{{ model }}<span class="source">{{ prompt }}</span></td><td class="num">{{ c.files_read }}</td><td class="num">{{ share(c.corrected, c.facts_read) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">Filling in what the files lack, or choosing between files that disagree, isn't counted as a correction.</p>
+  {% else %}<p class="blank">Nothing read yet</p>{% endif %}
+</section>
+
+<section>
+  <h2>Review agent</h2>
+  {% if reviewers %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Model and prompt</th><th class="num">Suggestions</th><th class="num">First decision was the same</th><th class="num">Sent back</th><th class="num">Helpful</th><th class="num">Not helpful</th></tr></thead>
+    <tbody>
+    {% for (model, prompt), c in reviewers.items() %}
+    <tr><td>{{ model }}<span class="source">{{ prompt }}</span></td><td class="num">{{ c.suggestions }}</td><td class="num">{{ share(c.matched, c.decided) }}</td>
+      <td class="num">{{ c.sent_back }}</td><td class="num">{{ c.up }}</td><td class="num">{{ c.down }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">A different decision isn't always a mistake by the agent. The underwriter may know something the files don't say.</p>
+  {% else %}<p class="blank">No suggestions yet</p>{% endif %}
+</section>
+
+<section>
+  <h2>What people found unhelpful</h2>
+  {% if down %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Submission</th><th>What was wrong</th><th>Note</th><th>Who and when</th></tr></thead>
+    <tbody>
+    {% for line in down %}
+    <tr><td><a href="/submissions/{{ line.submission_id }}">{{ line.case_id[3:]|replace("-", " ")|title }}</a></td><td>{{ problems[line.feedback.problem] }}</td>
+      <td>{{ line.feedback.note or "No note" }}</td><td>{{ line.actor }}<span class="source">{{ line.at|nice_time }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="hint">Each of these is worth adding to the test files, so the same problem is caught next time.</p>
+  {% else %}<p class="blank">No unhelpful suggestions reported</p>{% endif %}
+</section>
+{% endblock %}

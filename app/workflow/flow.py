@@ -220,3 +220,10 @@ def start(submission_id: str):
 
 def resume(submission_id: str, answer: dict):
     _go(submission_id, Command(resume=answer))
+
+
+def give_feedback(submission_id: str, person: dict, helpful: bool, problem: str, note: str):
+    """Adds a line to the record. The run isn't touched, and no agent learns from it by itself."""
+    state = state_of(submission_id)
+    write(state, uuid.uuid4().hex, person["name"], person["title"], "Found the suggestion " + ("helpful" if helpful else "not helpful"),
+          feedback={"helpful": helpful, "problem": problem, "note": note}, review=state["review"])

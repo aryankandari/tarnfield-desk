@@ -122,6 +122,22 @@ def decide(request: Request, submission_id: str, choice: str = Form(""), reason:
                                                         "refer_to": refer_to if choice == "refer" else ""})
 
 
+@router.post("/submissions/{submission_id}/feedback")
+def feedback(request: Request, submission_id: str, helpful: str = Form(""), problem: str = Form(""), note: str = Form("")):
+    person, row = signed_in(request), find(submission_id)
+    try:
+        domain.check_feedback(person, row["status"], flow.state_of(submission_id))
+        note = short(note, "The note", 500)
+        if helpful not in ("yes", "no"):
+            raise ValueError("Choose helpful or not helpful.")
+        if helpful == "no" and problem not in domain.PROBLEMS:
+            raise ValueError("Say what was wrong with the suggestion.")
+    except (ValueError, domain.NotAllowed) as refused:
+        return back(request, submission_id, str(refused))
+    flow.give_feedback(submission_id, person, helpful == "yes", problem if helpful == "no" else "", note if helpful == "no" else "")
+    return back(request, submission_id)
+
+
 def act(request, row, person, allowed, answer, background=False):
     """Hands a person's action to the waiting run. Only the first of two at once gets through."""
     if not db.claim(row["id"], allowed):
