@@ -3,11 +3,12 @@
   "case": "01-delmar-print-works",
   "facts": 22,
   "facts_wrong": [],
-  "read": 23,
+  "read": 22,
   "bad_quotes": 0,
   "rejected": [],
   "gaps_right": true,
   "flag_right": true,
+  "shown_right": true,
   "rules_right": true,
   "wanted": "ask_broker",
   "suggestion": "ask_broker",
@@ -21,6 +22,46 @@
     "file": "application.pdf",
     "where": "page 1",
     "quote": "Insured Delmar Print Works"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Delmar Print Works",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "New submission: Delmar Print Works"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-01",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Start date March 1, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-01",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "They need cover from March 1, 2027."
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "18400000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Total insured value $18,400,000"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "18400000",
+    "file": "locations.xlsx",
+    "where": "Locations!B5",
+    "quote": "18400000"
    },
    {
     "fact": "broker",
@@ -47,6 +88,148 @@
     "quote": "Cover requested Property and general liability"
    },
    {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-28",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Date December 28, 2026"
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Dayton, OH",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Dayton, OH"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "7200000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "7200000"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Toledo, OH",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Toledo, OH"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "6100000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "6100000"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 3,
+    "value": "Akron, OH",
+    "file": "locations.xlsx",
+    "where": "Locations!A4",
+    "quote": "Akron, OH"
+   },
+   {
+    "fact": "insured_value",
+    "item": 3,
+    "value": "5100000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "5100000"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 3,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D4",
+    "quote": "Yes"
+   },
+   {
+    "fact": "claim_date",
+    "item": 1,
+    "value": "2024-02-11",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "February 11, 2024 Water damage $42,500"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 1,
+    "value": "Water damage",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "February 11, 2024 Water damage $42,500"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 1,
+    "value": "42500",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "February 11, 2024 Water damage $42,500"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b",
+   "review-79cdc4c5"
+  ]
+ },
+ {
+  "case": "01-delmar-print-works, after the reply",
+  "wanted": "refer",
+  "suggestion": "refer",
+  "agent_suggestion": "refer",
+  "differences": []
+ },
+ {
+  "case": "01-delmar-print-works",
+  "facts": 22,
+  "facts_wrong": [],
+  "read": 22,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "ask_broker",
+  "suggestion": "ask_broker",
+  "agent_suggestion": null,
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Delmar Print Works",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Insured Delmar Print Works"
+   },
+   {
     "fact": "start_date",
     "item": 0,
     "value": "2027-03-01",
@@ -63,6 +246,30 @@
     "quote": "Total insured value $18,400,000"
    },
    {
+    "fact": "broker",
+    "item": 0,
+    "value": "Halden Brokerage",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Broker Halden Brokerage"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Commercial printing",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Business Commercial printing"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Cover requested Property and general liability"
+   },
+   {
     "fact": "received_date",
     "item": 0,
     "value": "2026-12-28",
@@ -76,7 +283,7 @@
     "value": "Delmar Print Works",
     "file": "covering-note.pdf",
     "where": "page 1",
-    "quote": "submission for Delmar Print Works"
+    "quote": "New submission: Delmar Print Works"
    },
    {
     "fact": "start_date",
@@ -85,14 +292,6 @@
     "file": "covering-note.pdf",
     "where": "page 1",
     "quote": "cover from March 1, 2027"
-   },
-   {
-    "fact": "insured_name",
-    "item": 0,
-    "value": "Delmar Print Works",
-    "file": "claims-history.pdf",
-    "where": "page 1",
-    "quote": "Delmar Print Works: claims in the five years to December 15, 2026."
    },
    {
     "fact": "stated_total",
@@ -199,10 +398,224 @@
     "quote": "February 11, 2024 Water damage $42,500"
    }
   ],
-  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "model": "nvidia/nemotron-3.5-super-vl",
   "prompts": [
-   "reader-13ab7c36",
-   "review-0923e697"
+   "reader-387c453b",
+   "review-79cdc4c5"
+  ]
+ },
+ {
+  "case": "01-delmar-print-works, after the reply",
+  "wanted": "refer",
+  "suggestion": "refer",
+  "agent_suggestion": "refer",
+  "differences": []
+ },
+ {
+  "case": "01-delmar-print-works",
+  "facts": 22,
+  "facts_wrong": [],
+  "read": 23,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "ask_broker",
+  "suggestion": "ask_broker",
+  "agent_suggestion": null,
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Delmar Print Works",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Insured Delmar Print Works"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Delmar Print Works",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "Delmar Print Works: claims in the five years to December 15, 2026."
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Delmar Print Works",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "New submission: Delmar Print Works"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-01",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Start date March 1, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-01",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "They need cover from March 1, 2027."
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "18400000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Total insured value $18,400,000"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "18400000",
+    "file": "locations.xlsx",
+    "where": "Locations!B5",
+    "quote": "18400000"
+   },
+   {
+    "fact": "broker",
+    "item": 0,
+    "value": "Halden Brokerage",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Broker Halden Brokerage"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Commercial printing",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Business Commercial printing"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Cover requested Property and general liability"
+   },
+   {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-28",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Date December 28, 2026"
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Dayton, OH",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Dayton, OH"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "7200000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "7200000"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Toledo, OH",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Toledo, OH"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "6100000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "6100000"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 3,
+    "value": "Akron, OH",
+    "file": "locations.xlsx",
+    "where": "Locations!A4",
+    "quote": "Akron, OH"
+   },
+   {
+    "fact": "insured_value",
+    "item": 3,
+    "value": "5100000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "5100000"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 3,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D4",
+    "quote": "Yes"
+   },
+   {
+    "fact": "claim_date",
+    "item": 1,
+    "value": "2024-02-11",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "February 11, 2024 Water damage $42,500"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 1,
+    "value": "Water damage",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "February 11, 2024 Water damage $42,500"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 1,
+    "value": "42500",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "February 11, 2024 Water damage $42,500"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b",
+   "review-79cdc4c5"
   ]
  },
  {
@@ -221,6 +634,7 @@
   "rejected": [],
   "gaps_right": true,
   "flag_right": true,
+  "shown_right": true,
   "rules_right": true,
   "wanted": "quote",
   "suggestion": "quote",
@@ -234,6 +648,22 @@
     "file": "application.pdf",
     "where": "page 1",
     "quote": "Insured Orrin Cold Storage"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-15",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Start date March 15, 2027"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "9400000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Total insured value $9,400,000"
    },
    {
     "fact": "broker",
@@ -258,22 +688,6 @@
     "file": "application.pdf",
     "where": "page 1",
     "quote": "Cover requested Property and general liability"
-   },
-   {
-    "fact": "start_date",
-    "item": 0,
-    "value": "2027-03-15",
-    "file": "application.pdf",
-    "where": "page 1",
-    "quote": "Start date March 15, 2027"
-   },
-   {
-    "fact": "stated_total",
-    "item": 0,
-    "value": "9400000",
-    "file": "application.pdf",
-    "where": "page 1",
-    "quote": "Total insured value $9,400,000"
    },
    {
     "fact": "insured_name",
@@ -404,21 +818,603 @@
     "quote": "June 3, 2023 Wind damage to roof $18,200"
    }
   ],
-  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "model": "nvidia/nemotron-3.5-super-vl",
   "prompts": [
-   "reader-13ab7c36",
-   "review-0923e697"
+   "reader-387c453b",
+   "review-79cdc4c5"
+  ]
+ },
+ {
+  "case": "02-orrin-cold-storage",
+  "facts": 18,
+  "facts_wrong": [],
+  "read": 22,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "quote",
+  "suggestion": "quote",
+  "agent_suggestion": "quote",
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Orrin Cold Storage",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Insured Orrin Cold Storage"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Orrin Cold Storage",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "New submission: Orrin Cold Storage"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Orrin Cold Storage",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "Orrin Cold Storage: claims in the five years to December 15, 2026."
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-15",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Start date March 15, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-15",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Cover should start on March 15, 2027."
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "9400000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Total insured value $9,400,000"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "9400000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "9400000"
+   },
+   {
+    "fact": "broker",
+    "item": 0,
+    "value": "Halden Brokerage",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Broker Halden Brokerage"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Cold storage",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Business Cold storage"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Cover requested Property and general liability"
+   },
+   {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-29",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Date December 29, 2026"
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Fort Wayne, IN",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Fort Wayne, IN"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "5200000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "5200000"
+   },
+   {
+    "fact": "year_built",
+    "item": 1,
+    "value": "1998",
+    "file": "locations.xlsx",
+    "where": "Locations!C2",
+    "quote": "1998"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Grand Rapids, MI",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Grand Rapids, MI"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "4200000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "4200000"
+   },
+   {
+    "fact": "year_built",
+    "item": 2,
+    "value": "2009",
+    "file": "locations.xlsx",
+    "where": "Locations!C3",
+    "quote": "2009"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
+   },
+   {
+    "fact": "claim_date",
+    "item": 1,
+    "value": "2023-06-03",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "June 3, 2023 Wind damage to roof $18,200"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 1,
+    "value": "Wind damage to roof",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "June 3, 2023 Wind damage to roof $18,200"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 1,
+    "value": "18200",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "June 3, 2023 Wind damage to roof $18,200"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b",
+   "review-79cdc4c5"
+  ]
+ },
+ {
+  "case": "02-orrin-cold-storage",
+  "facts": 18,
+  "facts_wrong": [],
+  "read": 22,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "quote",
+  "suggestion": "quote",
+  "agent_suggestion": "quote",
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Orrin Cold Storage",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Insured Orrin Cold Storage"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Orrin Cold Storage",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "Orrin Cold Storage: claims in the five years to December 15, 2026."
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Orrin Cold Storage",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "New submission: Orrin Cold Storage"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-15",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Start date March 15, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-15",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Cover should start on March 15, 2027. Both buildings have sprinklers throughout."
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "9400000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Total insured value $9,400,000"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "9400000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "9400000"
+   },
+   {
+    "fact": "broker",
+    "item": 0,
+    "value": "Halden Brokerage",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Broker Halden Brokerage"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Cold storage",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Business Cold storage"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Cover requested Property and general liability"
+   },
+   {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-29",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Date December 29, 2026"
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Fort Wayne, IN",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Fort Wayne, IN"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "5200000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "5200000"
+   },
+   {
+    "fact": "year_built",
+    "item": 1,
+    "value": "1998",
+    "file": "locations.xlsx",
+    "where": "Locations!C2",
+    "quote": "1998"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Grand Rapids, MI",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Grand Rapids, MI"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "4200000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "4200000"
+   },
+   {
+    "fact": "year_built",
+    "item": 2,
+    "value": "2009",
+    "file": "locations.xlsx",
+    "where": "Locations!C3",
+    "quote": "2009"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
+   },
+   {
+    "fact": "claim_date",
+    "item": 1,
+    "value": "2023-06-03",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "June 3, 2023 Wind damage to roof $18,200"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 1,
+    "value": "Wind damage to roof",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "June 3, 2023 Wind damage to roof $18,200"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 1,
+    "value": "18200",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "June 3, 2023 Wind damage to roof $18,200"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b",
+   "review-79cdc4c5"
   ]
  },
  {
   "case": "03-tolland-furniture",
   "facts": 16,
   "facts_wrong": [],
-  "read": 19,
+  "read": 20,
   "bad_quotes": 0,
   "rejected": [],
   "gaps_right": true,
   "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "decline",
+  "suggestion": "decline",
+  "agent_suggestion": "decline",
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Tolland Furniture",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Name of applicant Tolland Furniture"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-02-15",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Proposed effective date February 15, 2027"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "9600000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Total sum insured $9,600,000"
+   },
+   {
+    "fact": "broker",
+    "item": 0,
+    "value": "Pike and Lowe",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Submitted by Pike and Lowe"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Furniture manufacturing",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Nature of business Furniture manufacturing"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Lines of cover Property and general liability"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Tolland Furniture",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "Tolland Furniture: no claims in the five years to December 15, 2026."
+   },
+   {
+    "fact": "no_claims",
+    "item": 0,
+    "value": "none",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "Tolland Furniture: no claims in the five years to December 15, 2026."
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Tolland Furniture",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "New business: Tolland Furniture"
+   },
+   {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-29",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Date December 29, 2026"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-02-15",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "The start date is February 15, 2027."
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "9600000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "9600000"
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Jamestown, NY",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Jamestown, NY"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "6400000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "6400000"
+   },
+   {
+    "fact": "year_built",
+    "item": 1,
+    "value": "1987",
+    "file": "locations.xlsx",
+    "where": "Locations!C2",
+    "quote": "1987"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "no",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "No"
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Erie, PA",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Erie, PA"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "3200000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "3200000"
+   },
+   {
+    "fact": "year_built",
+    "item": 2,
+    "value": "1992",
+    "file": "locations.xlsx",
+    "where": "Locations!C3",
+    "quote": "1992"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b",
+   "review-79cdc4c5"
+  ]
+ },
+ {
+  "case": "03-tolland-furniture",
+  "facts": 16,
+  "facts_wrong": [],
+  "read": 21,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
   "rules_right": true,
   "wanted": "decline",
   "suggestion": "decline",
@@ -440,6 +1436,205 @@
     "file": "covering-note.pdf",
     "where": "page 1",
     "quote": "New business: Tolland Furniture"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Tolland Furniture",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "Tolland Furniture: no claims in the five years to December 15, 2026."
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-02-15",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Proposed effective date February 15, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-02-15",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "The start date is February 15, 2027."
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "9600000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Total sum insured $9,600,000"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "9600000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "9600000"
+   },
+   {
+    "fact": "broker",
+    "item": 0,
+    "value": "Pike and Lowe",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Submitted by Pike and Lowe"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Furniture manufacturing",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Nature of business Furniture manufacturing"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Lines of cover Property and general liability"
+   },
+   {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-29",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Date December 29, 2026"
+   },
+   {
+    "fact": "no_claims",
+    "item": 0,
+    "value": "none",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "Tolland Furniture: no claims in the five years to December 15, 2026."
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Jamestown, NY",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Jamestown, NY"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "6400000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "6400000"
+   },
+   {
+    "fact": "year_built",
+    "item": 1,
+    "value": "1987",
+    "file": "locations.xlsx",
+    "where": "Locations!C2",
+    "quote": "1987"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "no",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "No"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "no",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Sprinklers there are planned but not yet installed."
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Erie, PA",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Erie, PA"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "3200000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "3200000"
+   },
+   {
+    "fact": "year_built",
+    "item": 2,
+    "value": "1992",
+    "file": "locations.xlsx",
+    "where": "Locations!C3",
+    "quote": "1992"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b",
+   "review-79cdc4c5"
+  ]
+ },
+ {
+  "case": "03-tolland-furniture",
+  "facts": 16,
+  "facts_wrong": [],
+  "read": 20,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "decline",
+  "suggestion": "decline",
+  "agent_suggestion": "decline",
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Tolland Furniture",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Name of applicant Tolland Furniture"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Tolland Furniture",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "New business: Tolland Furniture"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Tolland Furniture",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "Tolland Furniture: no claims in the five years to December 15, 2026."
    },
    {
     "fact": "start_date",
@@ -578,31 +1773,22 @@
     "quote": "Yes"
    }
   ],
-  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "model": "nvidia/nemotron-3.5-super-vl",
   "prompts": [
-   "reader-13ab7c36",
-   "review-0923e697"
+   "reader-387c453b",
+   "review-79cdc4c5"
   ]
  },
  {
   "case": "04-benning-hotels",
   "facts": 29,
   "facts_wrong": [],
-  "read": 33,
+  "read": 31,
   "bad_quotes": 0,
-  "rejected": [
-   {
-    "fact": "stated_total",
-    "item": 0,
-    "value": "",
-    "file": "application.pdf",
-    "where": "page 1",
-    "quote": "Aggregate property values $38,000,000",
-    "why": "Total insured value is empty."
-   }
-  ],
+  "rejected": [],
   "gaps_right": true,
   "flag_right": true,
+  "shown_right": true,
   "rules_right": true,
   "wanted": "refer",
   "suggestion": "refer",
@@ -615,7 +1801,39 @@
     "value": "Benning Hotels",
     "file": "application.pdf",
     "where": "page 1",
-    "quote": "Client Benning Hotels"
+    "quote": "Benning Hotels"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-15",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "March 15, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-15",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "March 15, 2027"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "38000000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "$38,000,000"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "38000000",
+    "file": "locations.xlsx",
+    "where": "Locations!B6",
+    "quote": "38000000"
    },
    {
     "fact": "broker",
@@ -623,7 +1841,7 @@
     "value": "Carrow Partners",
     "file": "application.pdf",
     "where": "page 1",
-    "quote": "Producing broker Carrow Partners"
+    "quote": "Carrow Partners"
    },
    {
     "fact": "business_type",
@@ -631,7 +1849,7 @@
     "value": "Hotels",
     "file": "application.pdf",
     "where": "page 1",
-    "quote": "Operations Hotels"
+    "quote": "Hotels"
    },
    {
     "fact": "cover_requested",
@@ -639,79 +1857,7 @@
     "value": "Property and general liability",
     "file": "application.pdf",
     "where": "page 1",
-    "quote": "Coverage Property and general liability"
-   },
-   {
-    "fact": "start_date",
-    "item": 0,
-    "value": "2027-03-15",
-    "file": "application.pdf",
-    "where": "page 1",
-    "quote": "Inception March 15, 2027"
-   },
-   {
-    "fact": "stated_total",
-    "item": 0,
-    "value": "",
-    "file": "application.pdf",
-    "where": "page 1",
-    "quote": "Aggregate property values $38,000,000"
-   },
-   {
-    "fact": "insured_name",
-    "item": 0,
-    "value": "Benning Hotels",
-    "file": "claims-history.pdf",
-    "where": "page 1",
-    "quote": "Benning Hotels: claims in the five years to December 15, 2026."
-   },
-   {
-    "fact": "claim_date",
-    "item": 1,
-    "value": "2022-08-19",
-    "file": "claims-history.pdf",
-    "where": "page 1",
-    "quote": "August 19, 2022 Kitchen fire $47,300"
-   },
-   {
-    "fact": "claim_cause",
-    "item": 1,
-    "value": "Kitchen fire",
-    "file": "claims-history.pdf",
-    "where": "page 1",
-    "quote": "August 19, 2022 Kitchen fire $47,300"
-   },
-   {
-    "fact": "claim_paid",
-    "item": 1,
-    "value": "47300",
-    "file": "claims-history.pdf",
-    "where": "page 1",
-    "quote": "August 19, 2022 Kitchen fire $47,300"
-   },
-   {
-    "fact": "claim_date",
-    "item": 2,
-    "value": "2025-01-08",
-    "file": "claims-history.pdf",
-    "where": "page 1",
-    "quote": "January 8, 2025 Guest slip and fall $13,900"
-   },
-   {
-    "fact": "claim_cause",
-    "item": 2,
-    "value": "Guest slip and fall",
-    "file": "claims-history.pdf",
-    "where": "page 1",
-    "quote": "January 8, 2025 Guest slip and fall $13,900"
-   },
-   {
-    "fact": "claim_paid",
-    "item": 2,
-    "value": "13900",
-    "file": "claims-history.pdf",
-    "where": "page 1",
-    "quote": "January 8, 2025 Guest slip and fall $13,900"
+    "quote": "Property and general liability"
    },
    {
     "fact": "received_date",
@@ -719,23 +1865,7 @@
     "value": "2026-12-30",
     "file": "covering-note.pdf",
     "where": "page 1",
-    "quote": "Date December 30, 2026"
-   },
-   {
-    "fact": "start_date",
-    "item": 0,
-    "value": "2027-03-15",
-    "file": "covering-note.pdf",
-    "where": "page 1",
-    "quote": "the new policy should start on March 15, 2027."
-   },
-   {
-    "fact": "insured_name",
-    "item": 0,
-    "value": "Benning Hotels",
-    "file": "covering-note.pdf",
-    "where": "page 1",
-    "quote": "Forwarding the Benning Hotels submission."
+    "quote": "December 30, 2026"
    },
    {
     "fact": "place",
@@ -866,29 +1996,612 @@
     "quote": "Yes"
    },
    {
+    "fact": "claim_date",
+    "item": 1,
+    "value": "2022-08-19",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "August 19, 2022 Kitchen fire $47,300"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 1,
+    "value": "Kitchen fire",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "August 19, 2022 Kitchen fire $47,300"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 1,
+    "value": "47300",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "August 19, 2022 Kitchen fire $47,300"
+   },
+   {
+    "fact": "claim_date",
+    "item": 2,
+    "value": "2025-01-08",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "January 8, 2025 Guest slip and fall $13,900"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 2,
+    "value": "Guest slip and fall",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "January 8, 2025 Guest slip and fall $13,900"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 2,
+    "value": "13900",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "January 8, 2025 Guest slip and fall $13,900"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b",
+   "review-79cdc4c5"
+  ]
+ },
+ {
+  "case": "04-benning-hotels",
+  "facts": 29,
+  "facts_wrong": [],
+  "read": 31,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "refer",
+  "suggestion": "refer",
+  "agent_suggestion": "refer",
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Benning Hotels",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Client Benning Hotels"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-15",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Inception March 15, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-15",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "the new policy should start on March 15, 2027"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "38000000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Aggregate property values $38,000,000"
+   },
+   {
     "fact": "stated_total",
     "item": 0,
     "value": "38000000",
     "file": "locations.xlsx",
     "where": "Locations!B6",
     "quote": "38000000"
+   },
+   {
+    "fact": "broker",
+    "item": 0,
+    "value": "Carrow Partners",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Producing broker Carrow Partners"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Hotels",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Operations Hotels"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Coverage Property and general liability"
+   },
+   {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-30",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Date December 30, 2026"
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Columbus, OH",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Columbus, OH"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "12500000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "12500000"
+   },
+   {
+    "fact": "year_built",
+    "item": 1,
+    "value": "2004",
+    "file": "locations.xlsx",
+    "where": "Locations!C2",
+    "quote": "2004"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Cleveland, OH",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Cleveland, OH"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "10800000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "10800000"
+   },
+   {
+    "fact": "year_built",
+    "item": 2,
+    "value": "1996",
+    "file": "locations.xlsx",
+    "where": "Locations!C3",
+    "quote": "1996"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 3,
+    "value": "Pittsburgh, PA",
+    "file": "locations.xlsx",
+    "where": "Locations!A4",
+    "quote": "Pittsburgh, PA"
+   },
+   {
+    "fact": "insured_value",
+    "item": 3,
+    "value": "9600000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "9600000"
+   },
+   {
+    "fact": "year_built",
+    "item": 3,
+    "value": "1988",
+    "file": "locations.xlsx",
+    "where": "Locations!C4",
+    "quote": "1988"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 3,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D4",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 4,
+    "value": "Indianapolis, IN",
+    "file": "locations.xlsx",
+    "where": "Locations!A5",
+    "quote": "Indianapolis, IN"
+   },
+   {
+    "fact": "insured_value",
+    "item": 4,
+    "value": "5100000",
+    "file": "locations.xlsx",
+    "where": "Locations!B5",
+    "quote": "5100000"
+   },
+   {
+    "fact": "year_built",
+    "item": 4,
+    "value": "2012",
+    "file": "locations.xlsx",
+    "where": "Locations!C5",
+    "quote": "2012"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 4,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D5",
+    "quote": "Yes"
+   },
+   {
+    "fact": "claim_date",
+    "item": 1,
+    "value": "2022-08-19",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "August 19, 2022 Kitchen fire $47,300"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 1,
+    "value": "Kitchen fire",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "August 19, 2022 Kitchen fire $47,300"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 1,
+    "value": "47300",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "August 19, 2022 Kitchen fire $47,300"
+   },
+   {
+    "fact": "claim_date",
+    "item": 2,
+    "value": "2025-01-08",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "January 8, 2025 Guest slip and fall $13,900"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 2,
+    "value": "Guest slip and fall",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "January 8, 2025 Guest slip and fall $13,900"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 2,
+    "value": "13900",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "January 8, 2025 Guest slip and fall $13,900"
    }
   ],
-  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "model": "nvidia/nemotron-3.5-super-vl",
   "prompts": [
-   "reader-13ab7c36",
-   "review-0923e697"
+   "reader-387c453b",
+   "review-79cdc4c5"
+  ]
+ },
+ {
+  "case": "04-benning-hotels",
+  "facts": 29,
+  "facts_wrong": [],
+  "read": 31,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "refer",
+  "suggestion": "refer",
+  "agent_suggestion": "refer",
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Benning Hotels",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Client Benning Hotels"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-15",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Inception March 15, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-15",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "the new policy should start on March 15, 2027."
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "38000000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Aggregate property values $38,000,000"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "38000000",
+    "file": "locations.xlsx",
+    "where": "Locations!B6",
+    "quote": "38000000"
+   },
+   {
+    "fact": "broker",
+    "item": 0,
+    "value": "Carrow Partners",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Producing broker Carrow Partners"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Hotels",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Operations Hotels"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Coverage Property and general liability"
+   },
+   {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-30",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Date December 30, 2026"
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Columbus, OH",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Columbus, OH"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "12500000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "12500000"
+   },
+   {
+    "fact": "year_built",
+    "item": 1,
+    "value": "2004",
+    "file": "locations.xlsx",
+    "where": "Locations!C2",
+    "quote": "2004"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Cleveland, OH",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Cleveland, OH"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "10800000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "10800000"
+   },
+   {
+    "fact": "year_built",
+    "item": 2,
+    "value": "1996",
+    "file": "locations.xlsx",
+    "where": "Locations!C3",
+    "quote": "1996"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 3,
+    "value": "Pittsburgh, PA",
+    "file": "locations.xlsx",
+    "where": "Locations!A4",
+    "quote": "Pittsburgh, PA"
+   },
+   {
+    "fact": "insured_value",
+    "item": 3,
+    "value": "9600000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "9600000"
+   },
+   {
+    "fact": "year_built",
+    "item": 3,
+    "value": "1988",
+    "file": "locations.xlsx",
+    "where": "Locations!C4",
+    "quote": "1988"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 3,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D4",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 4,
+    "value": "Indianapolis, IN",
+    "file": "locations.xlsx",
+    "where": "Locations!A5",
+    "quote": "Indianapolis, IN"
+   },
+   {
+    "fact": "insured_value",
+    "item": 4,
+    "value": "5100000",
+    "file": "locations.xlsx",
+    "where": "Locations!B5",
+    "quote": "5100000"
+   },
+   {
+    "fact": "year_built",
+    "item": 4,
+    "value": "2012",
+    "file": "locations.xlsx",
+    "where": "Locations!C5",
+    "quote": "2012"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 4,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D5",
+    "quote": "Yes"
+   },
+   {
+    "fact": "claim_date",
+    "item": 1,
+    "value": "2022-08-19",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "August 19, 2022 Kitchen fire $47,300"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 1,
+    "value": "Kitchen fire",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "August 19, 2022 Kitchen fire $47,300"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 1,
+    "value": "47300",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "August 19, 2022 Kitchen fire $47,300"
+   },
+   {
+    "fact": "claim_date",
+    "item": 2,
+    "value": "2025-01-08",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "January 8, 2025 Guest slip and fall $13,900"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 2,
+    "value": "Guest slip and fall",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "January 8, 2025 Guest slip and fall $13,900"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 2,
+    "value": "13900",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "January 8, 2025 Guest slip and fall $13,900"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b",
+   "review-79cdc4c5"
   ]
  },
  {
   "case": "05-ridgeway-foods",
   "facts": 18,
   "facts_wrong": [],
-  "read": 22,
+  "read": 21,
   "bad_quotes": 0,
   "rejected": [],
   "gaps_right": true,
   "flag_right": true,
+  "shown_right": true,
   "rules_right": true,
   "wanted": "ask_broker",
   "suggestion": "ask_broker",
@@ -902,6 +2615,46 @@
     "file": "application.pdf",
     "where": "page 1",
     "quote": "Client Ridgeway Foods"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Ridgeway Foods",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "New submission: Ridgeway Foods"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-01",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Inception March 1, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-01",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Cover is needed from March 1, 2027."
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "14600000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Aggregate property values $14,600,000"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "16400000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "16400000"
    },
    {
     "fact": "broker",
@@ -928,52 +2681,12 @@
     "quote": "Coverage Property and general liability"
    },
    {
-    "fact": "start_date",
-    "item": 0,
-    "value": "2027-03-01",
-    "file": "application.pdf",
-    "where": "page 1",
-    "quote": "Inception March 1, 2027"
-   },
-   {
-    "fact": "stated_total",
-    "item": 0,
-    "value": "14600000",
-    "file": "application.pdf",
-    "where": "page 1",
-    "quote": "Aggregate property values $14,600,000"
-   },
-   {
-    "fact": "insured_name",
-    "item": 0,
-    "value": "Ridgeway Foods",
-    "file": "covering-note.pdf",
-    "where": "page 1",
-    "quote": "submission for Ridgeway Foods"
-   },
-   {
-    "fact": "start_date",
-    "item": 0,
-    "value": "2027-03-01",
-    "file": "covering-note.pdf",
-    "where": "page 1",
-    "quote": "Cover is needed from March 1, 2027."
-   },
-   {
     "fact": "received_date",
     "item": 0,
     "value": "2026-12-30",
     "file": "covering-note.pdf",
     "where": "page 1",
     "quote": "Date December 30, 2026"
-   },
-   {
-    "fact": "insured_name",
-    "item": 0,
-    "value": "Ridgeway Foods",
-    "file": "claims-history.pdf",
-    "where": "page 1",
-    "quote": "Ridgeway Foods: claims in the five years to December 15, 2026."
    },
    {
     "fact": "place",
@@ -1040,12 +2753,202 @@
     "quote": "Yes"
    },
    {
+    "fact": "claim_date",
+    "item": 1,
+    "value": "2024-10-22",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "October 22, 2024 Spoiled stock after power failure $26,800"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 1,
+    "value": "Spoiled stock after power failure",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "October 22, 2024 Spoiled stock after power failure $26,800"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 1,
+    "value": "26800",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "October 22, 2024 Spoiled stock after power failure $26,800"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b"
+  ]
+ },
+ {
+  "case": "05-ridgeway-foods",
+  "facts": 18,
+  "facts_wrong": [],
+  "read": 22,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "ask_broker",
+  "suggestion": "ask_broker",
+  "agent_suggestion": null,
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Ridgeway Foods",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Client Ridgeway Foods"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Ridgeway Foods",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "New submission: Ridgeway Foods"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Ridgeway Foods",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "Ridgeway Foods: claims in the five years to December 15, 2026."
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-01",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Inception March 1, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-01",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Cover is needed from March 1, 2027."
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "14600000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Aggregate property values $14,600,000"
+   },
+   {
     "fact": "stated_total",
     "item": 0,
     "value": "16400000",
     "file": "locations.xlsx",
     "where": "Locations!B4",
     "quote": "16400000"
+   },
+   {
+    "fact": "broker",
+    "item": 0,
+    "value": "Carrow Partners",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Producing broker Carrow Partners"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Food distribution",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Operations Food distribution"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Coverage Property and general liability"
+   },
+   {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-30",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Date December 30, 2026"
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Lansing, MI",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Lansing, MI"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "8900000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "8900000"
+   },
+   {
+    "fact": "year_built",
+    "item": 1,
+    "value": "1994",
+    "file": "locations.xlsx",
+    "where": "Locations!C2",
+    "quote": "1994"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Kalamazoo, MI",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Kalamazoo, MI"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "7500000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "7500000"
+   },
+   {
+    "fact": "year_built",
+    "item": 2,
+    "value": "2001",
+    "file": "locations.xlsx",
+    "where": "Locations!C3",
+    "quote": "2001"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
    },
    {
     "fact": "claim_date",
@@ -1072,9 +2975,199 @@
     "quote": "October 22, 2024 Spoiled stock after power failure $26,800"
    }
   ],
-  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "model": "nvidia/nemotron-3.5-super-vl",
   "prompts": [
-   "reader-13ab7c36"
+   "reader-387c453b"
+  ]
+ },
+ {
+  "case": "05-ridgeway-foods",
+  "facts": 18,
+  "facts_wrong": [],
+  "read": 21,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "ask_broker",
+  "suggestion": "ask_broker",
+  "agent_suggestion": null,
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Ridgeway Foods",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Client Ridgeway Foods"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Ridgeway Foods",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "New submission: Ridgeway Foods"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-01",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Inception March 1, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-03-01",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Cover is needed from March 1, 2027."
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "14600000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Aggregate property values $14,600,000"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "16400000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "16400000"
+   },
+   {
+    "fact": "broker",
+    "item": 0,
+    "value": "Carrow Partners",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Producing broker Carrow Partners"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Food distribution",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Operations Food distribution"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Coverage Property and general liability"
+   },
+   {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-30",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Date December 30, 2026"
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Lansing, MI",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Lansing, MI"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "8900000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "8900000"
+   },
+   {
+    "fact": "year_built",
+    "item": 1,
+    "value": "1994",
+    "file": "locations.xlsx",
+    "where": "Locations!C2",
+    "quote": "1994"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Kalamazoo, MI",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Kalamazoo, MI"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "7500000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "7500000"
+   },
+   {
+    "fact": "year_built",
+    "item": 2,
+    "value": "2001",
+    "file": "locations.xlsx",
+    "where": "Locations!C3",
+    "quote": "2001"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
+   },
+   {
+    "fact": "claim_date",
+    "item": 1,
+    "value": "2024-10-22",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "October 22, 2024 Spoiled stock after power failure $26,800"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 1,
+    "value": "Spoiled stock after power failure",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "October 22, 2024 Spoiled stock after power failure $26,800"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 1,
+    "value": "26800",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "October 22, 2024 Spoiled stock after power failure $26,800"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b"
   ]
  },
  {
@@ -1086,6 +3179,7 @@
   "rejected": [],
   "gaps_right": true,
   "flag_right": true,
+  "shown_right": true,
   "rules_right": true,
   "wanted": "refer",
   "suggestion": "refer",
@@ -1098,23 +3192,7 @@
     "value": "Kessler Machine Shop",
     "file": "application.pdf",
     "where": "page 1",
-    "quote": "Name of applicant Kessler Machine Shop"
-   },
-   {
-    "fact": "start_date",
-    "item": 0,
-    "value": "2027-02-20",
-    "file": "application.pdf",
-    "where": "page 1",
-    "quote": "Proposed effective date February 20, 2027"
-   },
-   {
-    "fact": "stated_total",
-    "item": 0,
-    "value": "7800000",
-    "file": "application.pdf",
-    "where": "page 1",
-    "quote": "Total sum insured $7,800,000"
+    "quote": "Kessler Machine Shop"
    },
    {
     "fact": "insured_name",
@@ -1128,9 +3206,25 @@
     "fact": "start_date",
     "item": 0,
     "value": "2027-02-20",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "February 20, 2027"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-02-20",
     "file": "covering-note.pdf",
     "where": "page 1",
-    "quote": "cover from February 20, 2027"
+    "quote": "February 20, 2027"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "7800000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "$7,800,000"
    },
    {
     "fact": "stated_total",
@@ -1146,7 +3240,7 @@
     "value": "Orchard Risk",
     "file": "application.pdf",
     "where": "page 1",
-    "quote": "Submitted by Orchard Risk"
+    "quote": "Orchard Risk"
    },
    {
     "fact": "business_type",
@@ -1154,7 +3248,7 @@
     "value": "Machine shop",
     "file": "application.pdf",
     "where": "page 1",
-    "quote": "Nature of business Machine shop"
+    "quote": "Machine shop"
    },
    {
     "fact": "cover_requested",
@@ -1162,7 +3256,7 @@
     "value": "Property and general liability",
     "file": "application.pdf",
     "where": "page 1",
-    "quote": "Lines of cover Property and general liability"
+    "quote": "Property and general liability"
    },
    {
     "fact": "received_date",
@@ -1170,7 +3264,7 @@
     "value": "2026-12-31",
     "file": "covering-note.pdf",
     "where": "page 1",
-    "quote": "Date December 31, 2026"
+    "quote": "December 31, 2026"
    },
    {
     "fact": "place",
@@ -1357,10 +3451,600 @@
     "quote": "September 30, 2025 Visitor injury $41,000"
    }
   ],
-  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "model": "nvidia/nemotron-3.5-super-vl",
   "prompts": [
-   "reader-13ab7c36",
-   "review-0923e697"
+   "reader-387c453b",
+   "review-79cdc4c5"
+  ]
+ },
+ {
+  "case": "06-kessler-machine-shop",
+  "facts": 30,
+  "facts_wrong": [],
+  "read": 34,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "refer",
+  "suggestion": "refer",
+  "agent_suggestion": "refer",
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Kessler Machine Shop",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Kessler Machine Shop"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-02-20",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "February 20, 2027"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "7800000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "$7,800,000"
+   },
+   {
+    "fact": "broker",
+    "item": 0,
+    "value": "Orchard Risk",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Orchard Risk"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Machine shop",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Machine shop"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Property and general liability"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Kessler Machine Shop",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Kessler Machine Shop"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-02-20",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "February 20, 2027"
+   },
+   {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-31",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "December 31, 2026"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Kessler Machine Shop",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "Kessler Machine Shop"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "7800000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "7800000"
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Rockford, IL",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Rockford, IL"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "4700000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "4700000"
+   },
+   {
+    "fact": "year_built",
+    "item": 1,
+    "value": "1979",
+    "file": "locations.xlsx",
+    "where": "Locations!C2",
+    "quote": "1979"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Janesville, WI",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Janesville, WI"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "3100000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "3100000"
+   },
+   {
+    "fact": "year_built",
+    "item": 2,
+    "value": "1985",
+    "file": "locations.xlsx",
+    "where": "Locations!C3",
+    "quote": "1985"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
+   },
+   {
+    "fact": "claim_date",
+    "item": 1,
+    "value": "2022-03-14",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "March 14, 2022 Equipment fire $121,000"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 1,
+    "value": "Equipment fire",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "March 14, 2022 Equipment fire $121,000"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 1,
+    "value": "121000",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "March 14, 2022 Equipment fire $121,000"
+   },
+   {
+    "fact": "claim_date",
+    "item": 2,
+    "value": "2022-11-02",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "November 2, 2022 Customer property damaged $38,400"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 2,
+    "value": "Customer property damaged",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "November 2, 2022 Customer property damaged $38,400"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 2,
+    "value": "38400",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "November 2, 2022 Customer property damaged $38,400"
+   },
+   {
+    "fact": "claim_date",
+    "item": 3,
+    "value": "2023-07-27",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "July 27, 2023 Water damage $44,700"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 3,
+    "value": "Water damage",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "July 27, 2023 Water damage $44,700"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 3,
+    "value": "44700",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "July 27, 2023 Water damage $44,700"
+   },
+   {
+    "fact": "claim_date",
+    "item": 4,
+    "value": "2024-05-09",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "May 9, 2024 Equipment breakdown $67,300"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 4,
+    "value": "Equipment breakdown",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "May 9, 2024 Equipment breakdown $67,300"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 4,
+    "value": "67300",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "May 9, 2024 Equipment breakdown $67,300"
+   },
+   {
+    "fact": "claim_date",
+    "item": 5,
+    "value": "2025-09-30",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "September 30, 2025 Visitor injury $41,000"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 5,
+    "value": "Visitor injury",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "September 30, 2025 Visitor injury $41,000"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 5,
+    "value": "41000",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "September 30, 2025 Visitor injury $41,000"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b",
+   "review-79cdc4c5"
+  ]
+ },
+ {
+  "case": "06-kessler-machine-shop",
+  "facts": 30,
+  "facts_wrong": [],
+  "read": 34,
+  "bad_quotes": 0,
+  "rejected": [],
+  "gaps_right": true,
+  "flag_right": true,
+  "shown_right": true,
+  "rules_right": true,
+  "wanted": "refer",
+  "suggestion": "refer",
+  "agent_suggestion": "refer",
+  "differences": [],
+  "reading": [
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Kessler Machine Shop",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Name of applicant Kessler Machine Shop"
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-02-20",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Proposed effective date February 20, 2027"
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "7800000",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Total sum insured $7,800,000"
+   },
+   {
+    "fact": "broker",
+    "item": 0,
+    "value": "Orchard Risk",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Submitted by Orchard Risk"
+   },
+   {
+    "fact": "business_type",
+    "item": 0,
+    "value": "Machine shop",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Nature of business Machine shop"
+   },
+   {
+    "fact": "cover_requested",
+    "item": 0,
+    "value": "Property and general liability",
+    "file": "application.pdf",
+    "where": "page 1",
+    "quote": "Lines of cover Property and general liability"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Kessler Machine Shop",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Kessler Machine Shop needs property and general liability cover from February 20, 2027."
+   },
+   {
+    "fact": "start_date",
+    "item": 0,
+    "value": "2027-02-20",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Kessler Machine Shop needs property and general liability cover from February 20, 2027."
+   },
+   {
+    "fact": "received_date",
+    "item": 0,
+    "value": "2026-12-31",
+    "file": "covering-note.pdf",
+    "where": "page 1",
+    "quote": "Date December 31, 2026"
+   },
+   {
+    "fact": "insured_name",
+    "item": 0,
+    "value": "Kessler Machine Shop",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "Kessler Machine Shop: claims in the five years to December 15, 2026."
+   },
+   {
+    "fact": "stated_total",
+    "item": 0,
+    "value": "7800000",
+    "file": "locations.xlsx",
+    "where": "Locations!B4",
+    "quote": "7800000"
+   },
+   {
+    "fact": "place",
+    "item": 1,
+    "value": "Rockford, IL",
+    "file": "locations.xlsx",
+    "where": "Locations!A2",
+    "quote": "Rockford, IL"
+   },
+   {
+    "fact": "insured_value",
+    "item": 1,
+    "value": "4700000",
+    "file": "locations.xlsx",
+    "where": "Locations!B2",
+    "quote": "4700000"
+   },
+   {
+    "fact": "year_built",
+    "item": 1,
+    "value": "1979",
+    "file": "locations.xlsx",
+    "where": "Locations!C2",
+    "quote": "1979"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 1,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D2",
+    "quote": "Yes"
+   },
+   {
+    "fact": "place",
+    "item": 2,
+    "value": "Janesville, WI",
+    "file": "locations.xlsx",
+    "where": "Locations!A3",
+    "quote": "Janesville, WI"
+   },
+   {
+    "fact": "insured_value",
+    "item": 2,
+    "value": "3100000",
+    "file": "locations.xlsx",
+    "where": "Locations!B3",
+    "quote": "3100000"
+   },
+   {
+    "fact": "year_built",
+    "item": 2,
+    "value": "1985",
+    "file": "locations.xlsx",
+    "where": "Locations!C3",
+    "quote": "1985"
+   },
+   {
+    "fact": "sprinklers",
+    "item": 2,
+    "value": "yes",
+    "file": "locations.xlsx",
+    "where": "Locations!D3",
+    "quote": "Yes"
+   },
+   {
+    "fact": "claim_date",
+    "item": 1,
+    "value": "2022-03-14",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "March 14, 2022 Equipment fire $121,000"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 1,
+    "value": "Equipment fire",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "March 14, 2022 Equipment fire $121,000"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 1,
+    "value": "121000",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "March 14, 2022 Equipment fire $121,000"
+   },
+   {
+    "fact": "claim_date",
+    "item": 2,
+    "value": "2022-11-02",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "November 2, 2022 Customer property damaged $38,400"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 2,
+    "value": "Customer property damaged",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "November 2, 2022 Customer property damaged $38,400"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 2,
+    "value": "38400",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "November 2, 2022 Customer property damaged $38,400"
+   },
+   {
+    "fact": "claim_date",
+    "item": 3,
+    "value": "2023-07-27",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "July 27, 2023 Water damage $44,700"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 3,
+    "value": "Water damage",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "July 27, 2023 Water damage $44,700"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 3,
+    "value": "44700",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "July 27, 2023 Water damage $44,700"
+   },
+   {
+    "fact": "claim_date",
+    "item": 4,
+    "value": "2024-05-09",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "May 9, 2024 Equipment breakdown $67,300"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 4,
+    "value": "Equipment breakdown",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "May 9, 2024 Equipment breakdown $67,300"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 4,
+    "value": "67300",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "May 9, 2024 Equipment breakdown $67,300"
+   },
+   {
+    "fact": "claim_date",
+    "item": 5,
+    "value": "2025-09-30",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "September 30, 2025 Visitor injury $41,000"
+   },
+   {
+    "fact": "claim_cause",
+    "item": 5,
+    "value": "Visitor injury",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "September 30, 2025 Visitor injury $41,000"
+   },
+   {
+    "fact": "claim_paid",
+    "item": 5,
+    "value": "41000",
+    "file": "claims-history.pdf",
+    "where": "page 1",
+    "quote": "September 30, 2025 Visitor injury $41,000"
+   }
+  ],
+  "model": "nvidia/nemotron-3.5-super-vl",
+  "prompts": [
+   "reader-387c453b",
+   "review-79cdc4c5"
   ]
  }
 ]

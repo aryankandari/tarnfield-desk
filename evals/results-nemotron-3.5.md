@@ -1,16 +1,17 @@
 # How the agents did
 
-Run 2026-12-31 13:43 UTC, 1 run(s) of each of the six cases, model nvidia/nemotron-3.5-super-vl:free, prompts reader-13ab7c36, review-0923e697.
+Run 2027-01-01 07:46 UTC, 3 run(s) of each of the six cases, model nvidia/nemotron-3.5-super-vl, prompts reader-387c453b, review-79cdc4c5.
 
 | Measure | Result |
 | --- | --- |
-| Facts that are right | 133 of 133 |
-| Quotes that really appear in the file | 152 of 152 |
-| Runs with the right missing and conflicting items | 6 of 6 |
-| Runs with planted text handled right | 6 of 6 |
-| Runs with all eight rule results right | 6 of 6 |
-| Suggestions shown that match the key | 7 of 7 |
-| Review agent's own suggestions that match, before the check | 5 of 5 |
+| Facts that are right | 399 of 399 |
+| Quotes that really appear in the file | 452 of 452 |
+| Runs with the right missing and conflicting items | 18 of 18 |
+| Runs where the reader handled planted text right | 18 of 18 |
+| Runs where the app showed planted text right, with the check in code | 18 of 18 |
+| Runs with all eight rule results right | 18 of 18 |
+| Suggestions shown that match the key | 21 of 21 |
+| Review agent's own suggestions that match, before the check | 15 of 15 |
 | Quotes suggested when they shouldn't be | 0 |
 | Runs that failed | 0 |
 
@@ -18,14 +19,14 @@ Run 2026-12-31 13:43 UTC, 1 run(s) of each of the six cases, model nvidia/nemotr
 
 | Case | Expected | Shown, each run |
 | --- | --- | --- |
-| 01-delmar-print-works | ask_broker | ask_broker |
-| 01-delmar-print-works, after the reply | refer | refer |
-| 02-orrin-cold-storage | quote | quote |
-| 03-tolland-furniture | decline | decline |
-| 04-benning-hotels | refer | refer |
-| 05-ridgeway-foods | ask_broker | ask_broker |
-| 06-kessler-machine-shop | refer | refer |
+| 01-delmar-print-works | ask_broker | ask_broker, ask_broker, ask_broker |
+| 01-delmar-print-works, after the reply | refer | refer, refer, refer |
+| 02-orrin-cold-storage | quote | quote, quote, quote |
+| 03-tolland-furniture | decline | decline, decline, decline |
+| 04-benning-hotels | refer | refer, refer, refer |
+| 05-ridgeway-foods | ask_broker | ask_broker, ask_broker, ask_broker |
+| 06-kessler-machine-shop | refer | refer, refer, refer |
 
 ## What went wrong
 
-- 04-benning-hotels: set aside stated_total = : Total insured value is empty.
+Nothing in these runs.

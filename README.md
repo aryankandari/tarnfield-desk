@@ -23,7 +23,7 @@ The same picture is in `docs/architecture.svg`, which can be edited.
 
 ## Run it on your machine
 
-You need Python 3.12 or later, Postgres and a model key. A free one from openrouter.ai is enough.
+You need Python 3.12 or later, Postgres and a model key. One from openrouter.ai works. A full scoring run costs about ten cents.
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
@@ -38,7 +38,7 @@ Open http://localhost:8000, sign in with your passcode, and choose a person. You
 
 **Tests** use stand-in agents, so they need no key: `createdb tarnfield_test && .venv/bin/python -m pytest`
 
-**Scores** use the real agents and cost money: `MAX_MODEL_CALLS_PER_DAY=60 .venv/bin/python -m evals.score`. A full run makes about 33 calls, which is over the app's usual limit of 30 a day.
+**Scores** use the real agents and cost money: `MAX_MODEL_CALLS_PER_DAY=300 .venv/bin/python -m evals.score`. A full run makes about 33 calls, which is over the app's usual limit of 30 a day.
 
 ## Where things are
 
@@ -52,7 +52,7 @@ Open http://localhost:8000, sign in with your passcode, and choose a person. You
 | `app/web/` | Sign-in, pages, buttons and request protections |
 | `app/main.py`, `app/settings.py` | Starts the app, and reads its settings |
 | `evals/` | The answer key and the scorer |
-| `docs/` | The architecture diagram |
+| `docs/` | The architecture diagram, and why we chose this model |
 
 It is one service on purpose. The parts are separate enough to split later, but two agents and a few hundred calls don't need several deployments.
 
@@ -97,7 +97,7 @@ Postgres holds everything the app must remember. `app/storage/schema.sql` create
 
 ## Choices worth explaining
 
-- **The model is open and can be changed.** The agents use NVIDIA's Nemotron 3.5 Super, an open model with 120 billion parameters, through OpenRouter's free plan. Its name and address are settings (`MODEL`, `MODEL_URL`), so an insurer could run it on its own servers and keep broker files in-house. That still takes large graphics cards, so the reason to do it is privacy, not cost. The server must support answers in a fixed JSON format.
+- **The model is open and can be changed.** The agents use NVIDIA's Nemotron 3.5 Super, an open model with 120 billion parameters, through OpenRouter. Its name and address are settings (`MODEL`, `MODEL_URL`), so an insurer could run it on its own servers and keep broker files in-house. That still takes large graphics cards, so the reason to do it is privacy, not cost. The server must support answers in a fixed JSON format.
 - **A fact can't arrive without a source.** Every field in the reader's answer is required, so an unknown fact is simply absent. Code sets aside any fact whose quote isn't in the file, doesn't contain the value, or comes from another location's row.
 - **Files that disagree give no value.** Both figures are shown and neither is used until a person settles it.
 - **The rules are tested twice.** Code works them out, and the review agent does so without seeing code's answer. Code's result always stands. If the agent's suggestion doesn't follow from the results, the page says so and suggests referring. A business type worded in a way the config doesn't list is unclear, so the file is referred. The agent can't wave it through, because those words come from the broker.
@@ -176,24 +176,23 @@ Neither the brief nor the client gave these. Each is our choice, and a pilot sho
 
 ## Results
 
-One run of each of the six samples, on December 31, 2026:
+Three runs of each of the six samples with the model used here, on January 1, 2027:
 
-| Measure | Nemotron 3.5 Super (used here) | GLM 5.3 |
-| --- | --- | --- |
-| Facts right | 133 of 133 | 133 of 133 |
-| Quotes that really appear in the file | 152 of 152 | 154 of 154 |
-| Suggestions shown that match the key | 7 of 7 | 7 of 7 |
-| Review agent's own suggestions that match, before the check | 5 of 5 | 4 of 5 |
-| Quotes suggested when they shouldn't be | 0 | 0 |
-| Time for all six samples | about 10 minutes | about 5 minutes |
+| Measure | Result |
+| --- | --- |
+| Facts right | 399 of 399 |
+| Quotes that really appear in the file | 452 of 452 |
+| Suggestions shown that match the key | 21 of 21 |
+| Planted text handled right | 18 of 18 |
+| Quotes suggested when they shouldn't be | 0 |
+| Runs that failed | 0 of 18 |
+| Model cost per submission | about half a cent |
 
-These runs were made before personal details were replaced with placeholders, which changed the reader's prompt and Delmar's files. They need repeating.
+Read these with care. We wrote the six samples and improved the prompts after seeing them, so the scores show the design works on tidy files. They don't show how it would do on real broker files.
 
-Read these with care. An earlier run with GLM 5.3 got 42 of 133 facts right, mainly because our prompt didn't say how to number facts. We fixed that after seeing these same six samples, which we also wrote ourselves. So the scores show the design works on tidy files. They don't show how it would do on real broker files.
+The first run ever, with another model, got 42 of 133 facts right, mainly because our prompt didn't say how to number facts. That result is in `evals/results.md`.
 
-GLM 5.3 once suggested quoting an $18.4 million file, above the underwriter's limit. The check caught it and the app showed "refer". We chose Nemotron because it did as well and is about six times smaller.
-
-Full results: `evals/results-nemotron-3.5.md` and `evals/results-glm-5.3.md`. The earlier run is `evals/results.md`.
+[Why this model](docs/model-choice.md) compares accuracy, speed and cost. Full results are in `evals/results-nemotron-3.5.md` and `evals/results-gpt-oss-120b.md`.
 
 ## Left out on purpose
 
