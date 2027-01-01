@@ -40,6 +40,25 @@ def test_each_kind_is_hidden_and_put_back(text, secret):
     assert hider.restore(hidden) == text
 
 
+HARD = [
+    ("Regards,\nPriya Raman, Account Executive\nHalden", "Raman"), ("Thanks - Priya Raman", "Raman"), ("Cheers,\nPriya Raman", "Raman"), ("REGARDS,\nPRIYA RAMAN", "RAMAN"),
+    ("Our client's manager Priya Raman will meet your surveyor.", "Raman"), ("Slip and fall, John Keller, broken wrist", "Keller"), ("Employee John Keller injured his back", "Keller"),
+    ("The owner, Maria Lopez, has run it since 1990.", "Lopez"), ("From: Priya Raman <priya@x.example>", "Raman"), ("Dear Dana Whitfield,", "Whitfield"), ("Name: John Keller", "Keller"),
+    ("Owner: Maria Lopez", "Lopez"), ("contact: priya raman", "raman"), ("Claimant: J. Keller", "Keller"), ("Claimant: Jos\u00e9 N\u00fa\u00f1ez", "N\u00fa\u00f1ez"), ("Claimant: Anna van der Berg", "Berg"),
+    ("Claimant: Mary-Ann O'Neil", "Neil"), ("priya at halden dot example", "priya"), ("614.555.0142", "0142"), ("(614)\n555-0142", "0142"), ("Tel 555 0142", "0142"), ("SSN 123 45 6789", "6789"),
+    ("PO Box 4471, Toledo", "4471"), ("42 elm grove road", "elm"), ("Toledo, OH 43604", "43604"), ("Claimant has diabetes and a prior back injury", "diabetes"),
+    ("Claimant has diabetes and a prior back injury", "back injury"), ("Van reg HJK 4821 hit a wall", "4821"), ("DOB 04-03-1971", "1971"), ("Claimant aged 54", "54"), ("A 54-year-old guest fell", "54"),
+    ("See linkedin.com/in/priya-raman", "priya-raman"), ("February 11, 2024 Slip by Tom Hanley $42,500", "Hanley"), ("Injury to warehouse worker Aisha Khan", "Khan"), ("Please copy Wei Zhang on replies.", "Zhang"),
+    ("Spoke with Siobhan Byrne yesterday", "Byrne"), ("Settled with Mr Okafor in May.", "Okafor")]
+
+
+@pytest.mark.parametrize("text, secret", HARD)
+def test_hard_cases_are_hidden_and_put_back(text, secret):
+    hider = Hider([text])
+    hidden = hider.hide(text)
+    assert secret not in hidden and hider.restore(hidden) == text
+
+
 @pytest.mark.parametrize("text", [
     "Total insured value $5,200,000", "5200000", "38000000", "125000000", "March 1, 2027", "2027-03-01", "Dayton, OH", "1988", "Commercial printing",
     "February 11, 2024 Water damage $42,500", "Halden Brokerage", "Property and general liability", "Claimant slipped on ice"])
@@ -149,3 +168,13 @@ def test_langsmith_gets_only_what_the_model_saw(desk, sent, pretend_langsmith, m
 
 def test_errors_sent_to_langsmith_carry_no_message():
     assert only_what_the_model_saw({"error": "ValueError('Marcy Doyle')\nTraceback"}) == {"error": "ValueError"}
+
+
+def test_a_reading_that_stops_early_is_asked_for_again(monkeypatch):
+    from app.domain import CallInfo, Reading
+    from tests import fake_agents
+    documents = files.broker_files("02-orrin-cold-storage")
+    full, _ = fake_agents.read_submission(documents)
+    answers = [Reading(facts=full.facts[:1], flagged_text=[]), full]
+    monkeypatch.setattr(model, "ask", lambda *_: (answers.pop(0), CallInfo(agent="Reader agent", model="m", prompt_version="v")))
+    assert len(read_submission(documents)[0].facts) == len(full.facts) and not answers

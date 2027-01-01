@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
+from .domain import name_finder
 from .settings import PASSCODE, SECURE_COOKIES, SESSION_SECRET
 from .storage import db
 from .web import actions, pages, security, sign_in
@@ -19,6 +20,7 @@ if not PASSCODE or not SESSION_SECRET:
 
 @asynccontextmanager
 async def lifespan(_):
+    name_finder()  # if it can't load, the app shouldn't start
     db.set_up()
     flow.set_up()
     yield

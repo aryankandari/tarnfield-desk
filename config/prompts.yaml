@@ -21,7 +21,7 @@ reader: |
 
   - item: 0 for every fact about the whole submission (insured_name, broker, business_type, cover_requested, received_date, start_date, stated_total, no_claims), even when several files state it. For a location or a claim, its number, starting at 1. A location keeps the same number in every file. If a sentence covers several locations, add one entry for each.
   - where: the label of the piece the quote comes from, without the brackets, such as page 1 or Locations!B2.
-  - value: dates as YYYY-MM-DD, money as digits only, year_built as four digits, sprinklers as yes or no, place as "City, ST". Copy other values as written.
+  - value: dates as YYYY-MM-DD, money as digits only, year_built as four digits, sprinklers as yes or no, place as "City, ST". Copy other values as written, without the form's label in front of them.
   - quote: copied exactly from one labelled piece. For a claim, quote its whole line. For a spreadsheet cell, quote the cell.
   - If a fact isn't stated, leave it out. Don't work it out, estimate it or fill it from general knowledge. A missing fact is useful to the assistant, and a guessed one is harmful.
   - If two files give different values, list both. Don't choose.

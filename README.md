@@ -123,15 +123,17 @@ Postgres holds everything the app must remember. `app/storage/schema.sql` create
 
 ## Personal details
 
-Broker files can name people. `app/domain/pii.py` hides those details from the model:
+Broker files name people, especially in claims. `app/domain/pii.py` hides those details from the model:
 
-1. **Before a call,** emails, phone numbers, ID, tax, account and card numbers, birth dates, street addresses and names become placeholders, such as `[PERSON_1]`. It is plain code and runs on our own server.
+1. **Before a call,** personal details become placeholders, such as `[PERSON_1]`. Patterns find emails, phone numbers, ID, tax, account and card numbers, birth dates, ages, addresses and common health details. spaCy, a small language tool, finds names in ordinary sentences. Both run inside the app and send nothing out.
 2. **A last check** looks for anything that still seems to be an email, phone or ID number. If it finds one, the call isn't made and the page says so.
 3. **After the call,** the real words are put back, and quotes are checked against the real files.
 
-The review agent also doesn't get the insured's or the broker's name, because no rule needs them. The real details stay in Postgres, which would run on the client's own systems. The record notes how many details were hidden, not what they were. Delmar's files hold a made-up name, email and phone, and a claimant, to show this.
+The review agent also doesn't get the insured's or the broker's name, because no rule needs them. The app asks OpenRouter to use only hosts that don't store prompts. The real details stay in Postgres, which would run on the client's own systems. The record notes how many details were hidden, not what they were. Delmar's files hold a made-up name, email and phone, and a claimant, to show this.
 
-**What it can miss:** names are found after a sign-off, a label such as "Claimant" or a title such as "Ms", and then everywhere else in the same files. A name that appears only in the middle of a sentence can get through, and so can a person's name inside a company name. For real files, a dedicated tool such as Microsoft Presidio should be added, or the model run on the client's own servers.
+**How well it works:** on 32 made-up examples written after the script was finished, it hid 18 of 20 names and all 12 other details, and left all 12 ordinary facts alone. Run `.venv/bin/python -m evals.pii_check` to repeat this. It's free.
+
+**What it can miss:** some names, such as an uncommon first name on its own. It is built for English. So it lowers the risk and doesn't remove it. For real files, the full answer is to run the model on the client's own servers, which the settings allow.
 
 ## Traces
 

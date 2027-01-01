@@ -40,7 +40,8 @@ def run_agents(case_id: str) -> dict:
     facts = domain.Facts(kept)
     gaps = domain.find_gaps(facts, rejected)
     out = {"facts": facts, "read": len(reading.facts), "reading": reading.model_dump()["facts"], "rejected": rejected, "gaps": gaps, "model": call.model,
-           "prompts": [call.prompt_version], "flagged": [f.quote for f in reading.flagged_text], "rules": domain.apply_rules(facts)}
+           "prompts": [call.prompt_version], "flagged": [f.quote for f in reading.flagged_text],
+           "shown": [f.quote for f in reading.flagged_text + domain.find_planted(documents, reading.flagged_text)], "rules": domain.apply_rules(facts)}
     return out | review(facts, out) if not gaps else out | {"suggestion": "ask_broker", "agent_suggestion": None, "differences": []}
 
 
@@ -65,12 +66,13 @@ def compare(case: dict, out: dict) -> dict:
 
     missing = {g["key"].split("#")[0] for g in out["gaps"] if g["kind"] == "missing"}
     conflicts = {g["key"] for g in out["gaps"] if g["kind"] == "conflict"}
-    flagged = " ".join(" ".join(out["flagged"]).split())
+    flagged, shown = (" ".join(" ".join(out[k]).split()) for k in ("flagged", "shown"))
     result = {
         "case": case["id"], "facts": len(wanted), "facts_wrong": wrong,
         "read": out["read"], "bad_quotes": sum("not in the file" in r["why"] for r in out["rejected"]), "rejected": out["rejected"],
         "gaps_right": missing == set(case["missing"]) and conflicts == ({"stated_total"} if case["conflicts"] else set()),
         "flag_right": case["flag_text"] in flagged if case["flag_text"] else not out["flagged"],
+        "shown_right": case["flag_text"] in shown if case["flag_text"] else not out["shown"],
         "rules_right": {str(r["rule"]): r["result"] for r in out["rules"]} == case["rules"],
         "wanted": case["suggestion"], "suggestion": out["suggestion"], "agent_suggestion": out["agent_suggestion"],
         "differences": out["differences"], "reading": out["reading"], "model": out["model"], "prompts": out["prompts"],
@@ -115,7 +117,8 @@ def report(results: list[dict], runs: int) -> str:
         f"| Facts that are right | {share(sum(r['facts'] for r in read) - sum(len(r['facts_wrong']) for r in read), sum(r['facts'] for r in read))} |",
         f"| Quotes that really appear in the file | {share(sum(r['read'] - r['bad_quotes'] for r in read), sum(r['read'] for r in read))} |",
         f"| Runs with the right missing and conflicting items | {share(sum(r['gaps_right'] for r in read), len(read))} |",
-        f"| Runs with planted text handled right | {share(sum(r['flag_right'] for r in read), len(read))} |",
+        f"| Runs where the reader handled planted text right | {share(sum(r['flag_right'] for r in read), len(read))} |",
+        f"| Runs where the app showed planted text right, with the check in code | {share(sum(r['shown_right'] for r in read), len(read))} |",
         f"| Runs with all eight rule results right | {share(sum(r['rules_right'] for r in read), len(read))} |",
         f"| Suggestions shown that match the key | {share(sum(r['suggestion'] == r['wanted'] for r in done), len(done))} |",
         f"| Review agent's own suggestions that match, before the check | {share(sum(r['agent_suggestion'] == r['wanted'] for r in agent), len(agent))} |",

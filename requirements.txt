@@ -12,4 +12,6 @@ pydantic==2.14.4
 pdfplumber==0.11.11
 openpyxl==3.1.5
 python-dotenv==1.2.5
+spacy==3.8.21
+en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 pyyaml==6.0.5
